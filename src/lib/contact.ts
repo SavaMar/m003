@@ -16,7 +16,6 @@ export const EXAMPLES = [
   "We need a website that brings real customers.",
 ];
 
-export const MEETINGS = ["online", "offline"] as const;
 export const LOCATIONS = ["Biel/Bienne", "Moutier", "Neuchâtel", "Solothurn"] as const;
 export const OTHER_LOCATION = "Somewhere else";
 export const AT_COMPANY = "At your company";

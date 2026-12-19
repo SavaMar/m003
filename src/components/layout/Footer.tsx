@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BLOG_URL, compliance, PERSONAL_SITE } from "@/content/site";
+import { CookieSettings } from "@/components/features/CookieConsent";
 import ShieldMark from "@/components/ui/ShieldMark";
 import { hasWork } from "@/content/work";
 import FooterLogo from "./FooterLogo";
@@ -39,6 +40,7 @@ export default function Footer() {
             {hasWork && <li><Link className="hover:text-accent" href="/work">work ↗</Link></li>}
             {BLOG_URL && <li><a className="hover:text-accent" href={BLOG_URL}>blog ↗</a></li>}
             <li><a className="hover:text-accent" href={PERSONAL_SITE}>personal website ↗</a></li>
+            <li><CookieSettings className="hover:text-accent" /></li>
           </ul>
         </div>
       </div>
