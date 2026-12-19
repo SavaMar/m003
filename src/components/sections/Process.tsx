@@ -6,7 +6,7 @@ export default function Process() {
   return (
     <section id="process" className="dots">
       <div className="mx-auto max-w-7xl px-5 py-24">
-        <SectionHead eyebrow="07 / your plan">From chaos to clarity.<br />Three steps.</SectionHead>
+        <SectionHead eyebrow="08 / your plan">From chaos to clarity.<br />Three steps.</SectionHead>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {steps.map(([t, d], i) => (
             <Reveal key={t} delay={i * 100}>

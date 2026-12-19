@@ -10,7 +10,7 @@ export default function Partner() {
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-24">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <SectionHead eyebrow="08 / your technical partner" tone="dark">
+            <SectionHead eyebrow="09 / your technical partner" tone="dark">
               You know your business.<br />We know <span className="text-grad">systems.</span>
             </SectionHead>
             <Reveal delay={140}>

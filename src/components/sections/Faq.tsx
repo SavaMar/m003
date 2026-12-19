@@ -6,7 +6,7 @@ export default function Faq() {
   return (
     <section id="faq" className="dots">
       <div className="mx-auto max-w-4xl px-5 py-24">
-        <SectionHead eyebrow="09 / common questions">Good to know.</SectionHead>
+        <SectionHead eyebrow="10 / common questions">Good to know.</SectionHead>
         <div className="mt-10 border-t border-ink/25">
           {[...faqs, ...(dataFaq.approved ? [[dataFaq.q, dataFaq.a] as const] : [])].map(([q, a], i) => (
             <Reveal key={q} delay={i * 50}>

@@ -2,6 +2,7 @@ export { default as Hero } from "./Hero";
 export { default as Problem } from "./Problem";
 export { default as System } from "./System";
 export { default as Industries } from "./Industries";
+export { default as WorkPreview } from "./WorkPreview";
 export { default as Cost } from "./Cost";
 export { default as Levels } from "./Levels";
 export { default as AboutAi } from "./AboutAi";

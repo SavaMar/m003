@@ -6,7 +6,7 @@ export default function Levels() {
   return (
     <section id="solutions" className="dots-dark">
       <div className="relative z-10 mx-auto max-w-7xl px-5 py-24">
-        <SectionHead eyebrow="05 / where to start" tone="dark">
+        <SectionHead eyebrow="06 / where to start" tone="dark">
           Start small. Go as far as <span className="text-grad">you need.</span>
         </SectionHead>
         <Reveal delay={140}>

@@ -1,7 +1,7 @@
 import AccentPicker from "@/components/features/AccentPicker";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
-import { AboutAi, Contact, Cost, Faq, Hero, Industries, Levels, Partner, Problem, Process, System } from "@/components/sections";
+import { AboutAi, Contact, Cost, Faq, Hero, Industries, Levels, WorkPreview, Partner, Problem, Process, System } from "@/components/sections";
 
 export default function Home() {
   return (
@@ -12,6 +12,7 @@ export default function Home() {
         <Problem />
         <System />
         <Industries />
+        <WorkPreview />
         <Cost />
         <Levels />
         <AboutAi />

@@ -14,6 +14,7 @@ export const solutionsNav = [
 
 export const mainNav = [
   ["What we fix", "/#fixes"],
+  ["Work", "/work"],
   ["Process", "/#process"],
   ["Cost estimate", "/#cost"],
   ["FAQ", "/#faq"],

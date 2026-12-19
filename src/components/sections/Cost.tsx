@@ -7,7 +7,7 @@ export default function Cost() {
     <section id="cost" className="dots">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-2 lg:items-center">
         <div>
-          <SectionHead eyebrow="04 / what it costs you">
+          <SectionHead eyebrow="05 / what it costs you">
             Small time losses cost you <span className="text-accent">real money.</span>
           </SectionHead>
           <Reveal delay={140}>

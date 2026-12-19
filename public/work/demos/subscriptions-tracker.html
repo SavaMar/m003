@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northvale Labs — Software Subscriptions Audit</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg-primary:#f6f7f9; --bg-card:#ffffff; --bg-header:#1a2233;
+  --text-primary:#1f2430; --text-secondary:#6b7280; --text-on-dark:#ffffff;
+  --c-active:#2f9e6e; --c-inactive:#d97706; --c-cancelled:#b1b5bd; --c-unclear:#6b7ea8; --c-onetime:#8b8fa3;
+  --gap:16px; --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.5;}
+.container{max-width:1400px;margin:0 auto;padding:var(--gap);}
+header{background:var(--bg-header);color:var(--text-on-dark);padding:22px 26px;border-radius:var(--radius);margin-bottom:var(--gap);}
+header h1{font-size:21px;font-weight:650;}
+header p{font-size:13px;color:rgba(255,255,255,.65);margin-top:4px;}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--gap);margin-bottom:var(--gap);}
+.kpi-card{background:var(--bg-card);border-radius:var(--radius);padding:18px 22px;box-shadow:0 1px 3px rgba(0,0,0,.07);}
+.kpi-label{font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.kpi-value{font-size:26px;font-weight:700;}
+.kpi-sub{font-size:12px;color:var(--text-secondary);margin-top:3px;}
+.chart-row{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--gap);margin-bottom:var(--gap);}
+.chart-container{background:var(--bg-card);border-radius:var(--radius);padding:18px 22px;box-shadow:0 1px 3px rgba(0,0,0,.07);}
+.chart-container h3{font-size:13px;font-weight:650;margin-bottom:14px;color:var(--text-primary);}
+.chart-container canvas{max-height:280px;}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--bg-card);border-radius:var(--radius);padding:14px 18px;margin-bottom:var(--gap);box-shadow:0 1px 3px rgba(0,0,0,.07);}
+.filters label{font-size:12px;color:var(--text-secondary);margin-right:5px;}
+.filters select, .filters input[type=text]{padding:7px 10px;border:1px solid #dcdfe4;border-radius:6px;font-size:13px;background:#fff;}
+.filters input[type=text]{min-width:220px;}
+.pill-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin-left:auto;}
+.pill{display:inline-flex;align-items:center;gap:5px;}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+.table-section{background:var(--bg-card);border-radius:var(--radius);padding:20px 22px;box-shadow:0 1px 3px rgba(0,0,0,.07);overflow-x:auto;}
+.table-section h3{font-size:13px;font-weight:650;margin-bottom:14px;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{text-align:left;padding:9px 10px;border-bottom:2px solid #e5e7eb;color:var(--text-secondary);font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;cursor:pointer;user-select:none;}
+thead th:hover{color:var(--text-primary);background:#f8f9fb;}
+tbody td{padding:9px 10px;border-bottom:1px solid #f0f1f3;vertical-align:top;}
+tbody tr:hover{background:#f8f9fb;}
+tbody tr:last-child td{border-bottom:none;}
+.status-badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:650;color:#fff;white-space:nowrap;}
+.notes-cell{max-width:320px;color:var(--text-secondary);font-size:12px;}
+.amount-cell{white-space:nowrap;font-variant-numeric:tabular-nums;}
+footer{text-align:center;font-size:12px;color:var(--text-secondary);padding:18px 0;}
+@media(max-width:900px){.chart-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Northvale Labs — Software Subscriptions Audit</h1>
+    <p>Compiled 2026-07-23 from invoice folders on the shared drive · 80 tools/vendors reviewed · figures are best-effort reads of the most recent invoices found, not a confirmed vendor statement</p>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-label">Tools reviewed</div><div class="kpi-value" id="kpi-total">–</div><div class="kpi-sub">across all folders</div></div>
+    <div class="kpi-card"><div class="kpi-label">Still active / paying</div><div class="kpi-value" id="kpi-active">–</div><div class="kpi-sub" id="kpi-active-cost">–</div></div>
+    <div class="kpi-card"><div class="kpi-label">Likely inactive / lapsed</div><div class="kpi-value" id="kpi-inactive">–</div><div class="kpi-sub">no renewal invoice found — review candidates</div></div>
+    <div class="kpi-card"><div class="kpi-label">Confirmed cancelled</div><div class="kpi-value" id="kpi-cancelled">–</div><div class="kpi-sub">already filed under _Cancelled</div></div>
+    <div class="kpi-card"><div class="kpi-label">Unclear / no invoice on file</div><div class="kpi-value" id="kpi-unclear">–</div><div class="kpi-sub">needs manual check</div></div>
+  </div>
+
+  <div class="chart-row">
+    <div class="chart-container">
+      <h3>Estimated annual cost of ACTIVE tools (approx. CHF-equivalent, sorted)</h3>
+      <canvas id="cost-chart"></canvas>
+    </div>
+    <div class="chart-container">
+      <h3>Status breakdown (all 80 tools)</h3>
+      <canvas id="status-chart"></canvas>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div><label>Status</label><select id="f-status" onchange="render()"><option value="all">All</option></select></div>
+    <div><label>Frequency</label><select id="f-freq" onchange="render()"><option value="all">All</option></select></div>
+    <div><label>Search</label><input type="text" id="f-search" placeholder="Search software name or notes…" oninput="render()"></div>
+    <div class="pill-legend">
+      <span class="pill"><span class="dot" style="background:var(--c-active)"></span>Active</span>
+      <span class="pill"><span class="dot" style="background:var(--c-inactive)"></span>Likely inactive</span>
+      <span class="pill"><span class="dot" style="background:var(--c-cancelled)"></span>Cancelled</span>
+      <span class="pill"><span class="dot" style="background:var(--c-unclear)"></span>Unclear</span>
+      <span class="pill"><span class="dot" style="background:var(--c-onetime)"></span>One-time</span>
+    </div>
+  </div>
+
+  <div class="table-section">
+    <h3 id="table-count">Showing all tools</h3>
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sortBy('name')">Software</th>
+          <th onclick="sortBy('status')">Status</th>
+          <th onclick="sortBy('amount')">Amount</th>
+          <th onclick="sortBy('frequency')">Frequency</th>
+          <th onclick="sortBy('last')">Last invoice</th>
+          <th onclick="sortBy('seats')">Seats/Users</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    Built from a folder-by-folder review of invoice PDFs under Internal files/Software. "Likely inactive" = no renewal invoice found where the billing cadence says one should exist by now — this is an inference from filed paperwork, not confirmation from the vendor, so a few may just be invoices that were never filed here. Worth a quick sanity check before cancelling anything. CHF-equivalents use rough FX (1 USD≈0.90, 1 EUR≈0.95) for comparison only.
+  </footer>
+</div>
+
+<script>
+const DATA = [{"name": "1Password", "status": "Active", "amount": 3109.39, "currency": "USD", "frequency": "Yearly", "annual": 3109.39, "chf": 2798.5, "last": "2026-03-18", "seats": "30 (was 50 in Aug 2025 invoice)", "notes": "1Password Business Annual. Two overlapping invoices found (30 vs 50 seats) — worth confirming current seat count with vendor."}, {"name": "Adobe", "status": "Active", "amount": 464.85, "currency": "CHF", "frequency": "Monthly", "annual": 5578.2, "chf": 5578.2, "last": "2026-07-09", "seats": "5", "notes": "Creative Cloud Pro Plus, CHF 86/license/mo. Auto-renewing annual commitment billed monthly. Price has crept up since 2022."}, {"name": "Ansys", "status": "Active", "amount": 5210.0, "currency": "CHF", "frequency": "Yearly", "annual": 5210.0, "chf": 5210.0, "last": "2026-04-21 (signed)", "seats": "Usage-based (not seats)", "notes": "Ansys Elastic Currency lease via a reseller, renewed for 2026-2027."}, {"name": "Breezy", "status": "Active", "amount": 1884.0, "currency": "USD", "frequency": "Yearly", "annual": 1884.0, "chf": 1695.6, "last": "2026-02-27", "seats": "—", "notes": "Breezy HR Startup Annual, covers Feb 2026–Feb 2027. Consistent renewal history since 2023."}, {"name": "Bubble", "status": "Likely inactive", "amount": 32.0, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2025-09-28", "seats": "—", "notes": "Starter Web Plan. No invoice in ~10 months despite monthly billing."}, {"name": "Buildthekeyword.com", "status": "One-time", "amount": 39.0, "currency": "USD", "frequency": "One-time", "annual": null, "chf": null, "last": "2024-03-15", "seats": "—", "notes": "One-off purchase (product idea library), not a subscription. No ongoing cost."}, {"name": "Calendly", "status": "Likely inactive", "amount": 24.0, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2024-04-18", "seats": "2", "notes": "Only 1 invoice on file, over 2 years old, despite monthly billing plan."}, {"name": "Canva", "status": "Active", "amount": 120.0, "currency": "USD", "frequency": "Yearly", "annual": 120.0, "chf": 108, "last": "2026-04-10", "seats": "—", "notes": "Consistent annual renewal (2025, 2026)."}, {"name": "Carbotech", "status": "Unclear", "amount": 2972.75, "currency": "CHF", "frequency": "Yearly (quoted)", "annual": null, "chf": null, "last": "2024-11-14 (quote only)", "seats": "Up to 5", "notes": "Only a quote/offer found (packaging calculator), no evidence it was ever invoiced/paid."}, {"name": "Claude (Anthropic)", "status": "Active", "amount": 85.0, "currency": "CHF", "frequency": "Monthly", "annual": 1020.0, "chf": 1020.0, "last": "2026-07-22", "seats": "5 (Max plan 5x)", "notes": "Newly started, first billing cycle Jul 22–Aug 22 2026."}, {"name": "CleanMyMac", "status": "Likely inactive", "amount": 37.12, "currency": "CHF", "frequency": "Yearly", "annual": null, "chf": null, "last": "2024-08-17", "seats": "1 Mac", "notes": "Covered Aug 2024–Aug 2025; that period ended ~11 months ago with no renewal found."}, {"name": "Cyon", "status": "Active", "amount": 30, "currency": "CHF", "frequency": "Yearly (rolling, per domain)", "annual": 300, "chf": 300, "last": "2026-07-06", "seats": "—", "notes": "Domain registrar, several domains renewing on rolling basis (CHF 15–30 each). Estimated total, varies by year."}, {"name": "Deepl", "status": "Likely inactive", "amount": 287.52, "currency": "EUR", "frequency": "Yearly", "annual": null, "chf": null, "last": "2023-06-27", "seats": "4", "notes": "DeepL Pro Starter. No invoice since 2023 — over 3 years overdue for renewal."}, {"name": "Figma", "status": "Unclear", "amount": 43.24, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2026-04-01", "seats": "2 (Professional Full)", "notes": "Long unbroken monthly run through Apr 2026, then nothing for 3+ months — check if just unfiled or actually cancelled."}, {"name": "Flowbase", "status": "Likely inactive", "amount": 31.2, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2025-06-19", "seats": "1", "notes": "Only a single invoice ever found (with 20% promo), over a year ago."}, {"name": "Gandi", "status": "Active", "amount": 37, "currency": "CHF", "frequency": "Yearly (rolling, per domain)", "annual": 400, "chf": 400, "last": "2026-07-14", "seats": "—", "notes": "Domain/hosting registrar (northvale-labs.ch/.com etc). 60+ invoices, continuous activity through Jul 2026. Estimated total."}, {"name": "Google Ads", "status": "Likely inactive", "amount": 18.26, "currency": "CHF", "frequency": "Monthly (ad spend)", "annual": null, "chf": null, "last": "2025-02-28", "seats": "—", "notes": "Last file is a refund statement, not a charge. No billing activity since Feb 2025."}, {"name": "Grammarly", "status": "Likely inactive", "amount": 144.0, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2024-08-29", "seats": "1", "notes": "Single receipt on file; renewal would've been due ~Aug 2025 and 2026, none found."}, {"name": "Hubspot", "status": "Likely inactive", "amount": 572.07, "currency": "EUR", "frequency": "Yearly", "annual": null, "chf": null, "last": "2024-08-16", "seats": "2", "notes": "Sales Hub Starter, period ended Aug 2025. No renewal invoice found — ~11 months overdue."}, {"name": "InVision", "status": "Likely inactive", "amount": 1068.0, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2019-08-07", "seats": "Team Edition", "notes": "Single ancient invoice from 2019. Clearly discontinued long ago."}, {"name": "Keyshot", "status": "Unclear", "amount": null, "currency": "—", "frequency": "Unknown", "annual": null, "chf": null, "last": "—", "seats": "2 floating licenses", "notes": "Only .lic license files found, no invoices — can't determine billing status."}, {"name": "Langdock", "status": "Active", "amount": 220, "currency": "EUR", "frequency": "Monthly", "annual": 2640, "chf": 2508, "last": "2026-06-19", "seats": "7 (up from 6)", "notes": "Langdock Business AI plan, per-seat + API usage. Recently increased seats — very active."}, {"name": "LinkedIn Ads", "status": "Likely inactive", "amount": 76.22, "currency": "CHF", "frequency": "Monthly (ad spend)", "annual": null, "chf": null, "last": "2025-08-01", "seats": "—", "notes": "~90 invoices 2023–mid 2025 (heavy use), nothing since — campaigns appear stopped."}, {"name": "Lookback", "status": "Likely inactive", "amount": 1782.0, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2025-01-29", "seats": "Team plan (100 sessions)", "notes": "A refund document exists from Mar 2025; no renewal invoice for Jan 2026 — likely cancelled/refunded."}, {"name": "Lovable", "status": "Likely inactive", "amount": 25.0, "currency": "EUR", "frequency": "Monthly", "annual": null, "chf": null, "last": "2026-05-02", "seats": "1 (Pro)", "notes": "Last paid period ended Jun 2 2026; no invoice since — ~2 months lapsed."}, {"name": "Magnific-Freepik", "status": "Likely inactive", "amount": 120.0, "currency": "EUR", "frequency": "Yearly", "annual": null, "chf": null, "last": "2025-06-25", "seats": "1", "notes": "Freepik Premium Yearly, renewal was due Jun 25 2026 — ~1 month past due, no invoice found."}, {"name": "MathCAD", "status": "Unclear", "amount": null, "currency": "—", "frequency": "One-time (perpetual)", "annual": null, "chf": null, "last": "~2004-2005", "seats": "2 licenses", "notes": "Old perpetual license purchase, not a subscription. No recent activity."}, {"name": "Meta Ads", "status": "Likely inactive", "amount": 377.69, "currency": "CHF", "frequency": "Campaign-based", "annual": null, "chf": null, "last": "2024-05-27", "seats": "—", "notes": "Test ad campaigns (\"Smoketest\"), all from Mar–May 2024 only. Clearly ended over 2 years ago."}, {"name": "Microsoft M365", "status": "Active", "amount": null, "currency": "—", "frequency": "Unclear (billed via reseller)", "annual": null, "chf": null, "last": "2024-12-17 ($0 promo doc only)", "seats": "80 (from usage export, Jan 2026)", "notes": "No real invoice PDFs on file — likely billed via reseller/portal. Usage-export file from Jan 2026 confirms it's still actively used."}, {"name": "Microsoft Sharepoint", "status": "Unclear", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "No separate billing — bundled under Microsoft M365."}, {"name": "Microsoft Teams", "status": "Unclear", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "2023-12-17 ($0 promo doc only)", "seats": "80 (promo qty)", "notes": "Only a $0 promo doc, period ended Dec 2024. Likely bundled under M365 rather than billed separately."}, {"name": "Midjourney", "status": "Likely inactive", "amount": 10.0, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2023-11-09", "seats": "1 (Basic)", "notes": "Only 1 invoice, from Nov 2023. Over 2.5 years stale."}, {"name": "Miro", "status": "Active", "amount": 1037.76, "currency": "USD", "frequency": "Yearly", "annual": 1037.76, "chf": 933.98, "last": "2025-10-21", "seats": "5 (Business)", "notes": "Current period Oct 2025–Oct 2026. Long-standing customer since 2020."}, {"name": "Mold-ex (Moldex3D)", "status": "Likely inactive", "amount": 1875.0, "currency": "EUR", "frequency": "Yearly", "annual": null, "chf": null, "last": "2021-04-26", "seats": "1", "notes": "Moldex3D eDesign Basic + maintenance. Only 1 invoice, covering 2021-2022. Nothing since (5+ years)."}, {"name": "Mooncamp", "status": "Likely inactive", "amount": 3960.0, "currency": "EUR", "frequency": "Yearly", "annual": null, "chf": null, "last": "2024-01-01", "seats": "55", "notes": "OKR tool, 55 licenses. Last invoice covered Jan 2024–Jan 2025, overdue 18+ months."}, {"name": "Mural", "status": "Active", "amount": 2279.0, "currency": "USD", "frequency": "Yearly", "annual": 2279.0, "chf": 2051.1, "last": "2026-02-11", "seats": "15 (upgraded from 13)", "notes": "List price for renewal; latest invoice was a mid-cycle seat-count adjustment. Recently active, seats increasing."}, {"name": "NordVPN", "status": "Likely inactive", "amount": 15.12, "currency": "CHF", "frequency": "Monthly", "annual": null, "chf": null, "last": "2024-10-11", "seats": "1", "notes": "Only 1 invoice ever, ~21 months ago — monthly service, strongly suggests lapsed."}, {"name": "Notion", "status": "Active", "amount": 129.72, "currency": "USD", "frequency": "Yearly", "annual": 129.72, "chf": 116.75, "last": "2026-07-20", "seats": "1", "notes": "Notion Plus Plan Yearly. Invoice issued 3 days before this audit — very current."}, {"name": "NX (Siemens)", "status": "Active (ending 2026-12-31)", "amount": 7715.16, "currency": "CHF", "frequency": "Yearly", "annual": 7715.16, "chf": 7715.16, "last": "2025-11-17", "seats": "2 (NX Render + NX Mach 3)", "notes": "Cancellation already confirmed by Siemens partner (signed 2026-01-22), effective end of Dec 2026 — billed through then."}, {"name": "OpenAI (ChatGPT Plus)", "status": "Active", "amount": 21.62, "currency": "USD", "frequency": "Monthly", "annual": 259.44, "chf": 233.5, "last": "2026-06-23", "seats": "Multiple concurrent per-user subscriptions (main + \"Mira\", \"Jonas K.\")", "notes": "~49 invoices across 3 sub-accounts, all recently billed. Figure shown is per single seat — actual total is higher across all accounts (worth consolidating)."}, {"name": "Patsnap", "status": "Unclear", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "Folder and its Invoice subfolder are completely empty."}, {"name": "PayMaker Pro", "status": "Likely inactive", "amount": 98.0, "currency": "CHF", "frequency": "Yearly", "annual": null, "chf": null, "last": "2023-06-08", "seats": "1", "notes": "Vendor maintenance add-on. Only 1 invoice, over 3 years old."}, {"name": "PDF4me", "status": "Active", "amount": 6.49, "currency": "USD", "frequency": "Monthly", "annual": 77.88, "chf": 70.1, "last": "2026-07-23", "seats": "1", "notes": "39 monthly invoices, unbroken May 2023–Jul 2026 (invoice dated same day as this audit)."}, {"name": "PromptPerfect", "status": "Likely inactive", "amount": 19.99, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2025-02-27", "seats": "1", "notes": "16 invoices Apr 2024–Feb 2025, then nothing for ~17 months despite monthly billing."}, {"name": "PTC-ProE (Creo)", "status": "Likely inactive", "amount": 4296.0, "currency": "CHF", "frequency": "Yearly", "annual": null, "chf": null, "last": "2023 (contract through 31.05.2023)", "seats": "—", "notes": "Maintenance contract; an April 2023 renewal offer was never signed/invoiced afterward."}, {"name": "Readwise", "status": "Unclear", "amount": 100, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2024-07-12", "seats": "1", "notes": "Only 2 receipts on file (Feb & Jul 2024); no invoice for the current 2025-2026 period — flagged for verification."}, {"name": "RMM (TeamViewer)", "status": "Unclear", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "2022", "seats": "—", "notes": "Only a 2022 email about remote-access settings, no invoices."}, {"name": "Salto", "status": "Unclear", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "Only a badge/usage spreadsheet, no invoices."}, {"name": "Semrush", "status": "Likely inactive", "amount": 1380.01, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2024-01-23", "seats": "—", "notes": "Pro 1-year plan, period ended Jan 2025. No renewal found for 2025 or 2026 — ~18 months overdue."}, {"name": "Shutterstock", "status": "One-time", "amount": 52.97, "currency": "CHF", "frequency": "One-time", "annual": null, "chf": null, "last": "2024-10-10", "seats": "—", "notes": "One-off 5-image credit pack, not a subscription."}, {"name": "Sketch", "status": "Likely inactive", "amount": 120.0, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2023-08-25", "seats": "1 (per editor)", "notes": "Covered Aug 2023–2024; no renewal found since, ~2 years overdue."}, {"name": "Skykick Backup", "status": "Unclear", "amount": null, "currency": "—", "frequency": "Monthly (quoted)", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "Only a 2022 pricing slide deck found (CHF 4.50/user/mo quoted), no actual invoice."}, {"name": "Slack", "status": "Active", "amount": 13.0, "currency": "EUR", "frequency": "Monthly", "annual": 156.0, "chf": 148.2, "last": "2026-07-07", "seats": "26", "notes": "Pro plan. ~30 invoices since 2018, continuously active. Amount shown is net after credit — verify list price for 26 users, likely higher than shown."}, {"name": "SolidWorks", "status": "Likely inactive", "amount": 34996.2, "currency": "CHF", "frequency": "3-year renewal", "annual": null, "chf": null, "last": "Quote from 2022, covering through 2025-12-31", "seats": "5 (floating: 2 Premium, 2 Professional, 1 Standard)", "notes": "Only an unsigned reseller quote for the last renewal period on file — coverage has since expired, no newer contract found."}, {"name": "Sophos", "status": "Cancelled", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "Cancellation signed 2025-08-08", "seats": "—", "notes": "Signed cancellation form for Sophos Firewall XG, effective 31.08.2025. Confirmed no longer active."}, {"name": "SSL Certificates", "status": "Unclear", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "Only cert/key files found, no invoices — vendor/cost unknown."}, {"name": "Statgraphics", "status": "Active", "amount": null, "currency": "—", "frequency": "One-time (perpetual)", "annual": null, "chf": null, "last": "—", "seats": "1", "notes": "Statgraphics Centurion XVII, Corporate license, no expiration date — perpetual, no recurring cost."}, {"name": "Storyblok", "status": "Active", "amount": 1089.0, "currency": "USD", "frequency": "Yearly", "annual": 1089.0, "chf": 980.1, "last": "2026-07-15", "seats": "—", "notes": "CMS \"Growth\" plan, current period Jul 2026–Jul 2027. Very current, 21 invoices since 2024."}, {"name": "TestingTime", "status": "Likely inactive", "amount": 1729.6, "currency": "CHF", "frequency": "Pay-per-use", "annual": null, "chf": null, "last": "2024-09-12", "seats": "10 participants (one project)", "notes": "On-demand user-testing service. Only 1 invoice ever, no usage since Sept 2024 (~22 months)."}, {"name": "Trello", "status": "Active", "amount": 1426.8, "currency": "USD", "frequency": "Yearly", "annual": 1426.8, "chf": 1284.1, "last": "2026-03-29", "seats": "11", "notes": "Trello Premium, renewed Mar 2026–2027. Continuously used since 2019."}, {"name": "Typeform", "status": "Likely inactive", "amount": 250.0, "currency": "EUR", "frequency": "Yearly", "annual": null, "chf": null, "last": "2024-04-03", "seats": "1 (Basic)", "notes": "Covered Apr 2024–2025; next billing date stated as Apr 2025, no renewal invoice found since — 27+ months stale."}, {"name": "Unifi (Ubiquiti)", "status": "Unclear", "amount": null, "currency": "—", "frequency": "One-time (hardware/integration)", "annual": null, "chf": null, "last": "2023-09", "seats": "—", "notes": "Only a 2023 hardware-integration support ticket, not a subscription."}, {"name": "VectorizerAI", "status": "Likely inactive", "amount": 8.99, "currency": "CHF", "frequency": "Monthly", "annual": null, "chf": null, "last": "2025-07-06", "seats": "1", "notes": "Monthly charges ran Nov 2024–Jul 2025, then stopped — over 12 months with no invoice."}, {"name": "Veed", "status": "Likely inactive", "amount": 288.0, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2025-03-29", "seats": "1", "notes": "Pro plan, period Mar 2025–Mar 2026 has since expired with no renewal invoice found."}, {"name": "Vertec", "status": "Likely inactive", "amount": 252.0, "currency": "CHF", "frequency": "Monthly (billed quarterly)", "annual": null, "chf": null, "last": "2025-06-25", "seats": "2", "notes": "Last invoice billed Jul–Sep 2025; nothing for Q4 2025 onward (9+ months)."}, {"name": "Webflow", "status": "Likely inactive", "amount": 19.46, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2024-01-21", "seats": "—", "notes": "Basic Hosting. No invoices for over 2.5 years despite monthly billing."}, {"name": "Soulver (individual)", "status": "One-time", "amount": 37.78, "currency": "USD", "frequency": "One-time", "annual": null, "chf": null, "last": "2025-04-28", "seats": "1 employee", "notes": "Individually purchased calculator app via Paddle, not a company subscription."}, {"name": "GoToMeeting", "status": "Cancelled", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "Credit note 2021-11-18", "seats": "—", "notes": "Found in _Licenses folder: a 2020 invoice followed by a 2021 credit note — paid then refunded/cancelled."}, {"name": "Abstract", "status": "Cancelled", "amount": 20.0, "currency": "USD", "frequency": "Monthly", "annual": null, "chf": null, "last": "2019-11-29", "seats": "—", "notes": "Design collaboration tool, Monthly Starter plan. In _Cancelled folder."}, {"name": "OneSky", "status": "Cancelled", "amount": 1068.0, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2017-11-14", "seats": "—", "notes": "Localization/translation platform. In _Cancelled folder."}, {"name": "TreeSize Professional", "status": "Cancelled", "amount": 69.22, "currency": "EUR", "frequency": "One-time + maintenance", "annual": null, "chf": null, "last": "2016-01-28", "seats": "1", "notes": "JAM Software. In _Cancelled folder."}, {"name": "Atlassian Confluence", "status": "Cancelled", "amount": 1507.8, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2018-03-06", "seats": "50", "notes": "Confluence Server. In _Cancelled folder."}, {"name": "Mentimeter", "status": "Cancelled", "amount": 299.85, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2018-11-15", "seats": "—", "notes": "Mentimeter Pro. In _Cancelled folder."}, {"name": "Skribble", "status": "Cancelled", "amount": 1279.48, "currency": "EUR", "frequency": "Yearly", "annual": null, "chf": null, "last": "2023-02-21", "seats": "—", "notes": "E-signature Business Account. In _Cancelled folder."}, {"name": "Storyblok (old Basic plan)", "status": "Cancelled", "amount": 75.6, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2023-07-28", "seats": "—", "notes": "Earlier \"Basic\" plan invoice sits in _Cancelled — company later re-subscribed at Growth tier (see active Storyblok row above)."}, {"name": "Strategyzer", "status": "Cancelled", "amount": 323.09, "currency": "USD", "frequency": "Yearly", "annual": null, "chf": null, "last": "2019-02-27", "seats": "—", "notes": "Business Project plan. In _Cancelled folder."}, {"name": "Zoom", "status": "Cancelled", "amount": 15.07, "currency": "EUR", "frequency": "Monthly", "annual": null, "chf": null, "last": "2023-06-01", "seats": "1", "notes": "Zoom One Pro. In _Cancelled folder."}, {"name": "SurveyMonkey", "status": "Cancelled", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "Folder exists under _Cancelled but is empty."}, {"name": "Dropbox", "status": "Cancelled", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "Folder under _Cancelled only has old planning docs — no invoices."}, {"name": "MailStore", "status": "Cancelled", "amount": null, "currency": "—", "frequency": "—", "annual": null, "chf": null, "last": "—", "seats": "—", "notes": "In _Cancelled folder, but a license PDF also exists under _Licenses — worth double-checking this one wasn't kept active by mistake."}];
+
+const STATUS_COLOR = {
+  "Active": "#2f9e6e",
+  "Active (ending 2026-12-31)": "#2f9e6e",
+  "Likely inactive": "#d97706",
+  "Cancelled": "#b1b5bd",
+  "Unclear": "#6b7ea8",
+  "One-time": "#8b8fa3"
+};
+function statusColor(s){ return STATUS_COLOR[s] || "#6b7ea8"; }
+function statusGroup(s){ return s.startsWith("Active") ? "Active" : s; }
+
+function fmtAmount(d){
+  if(d.amount==null) return "—";
+  return d.currency + " " + d.amount.toLocaleString(undefined,{maximumFractionDigits:2});
+}
+
+let sortField = "status", sortDir = "asc";
+
+function populateFilters(){
+  const statuses = [...new Set(DATA.map(d=>d.status))].sort();
+  const sel = document.getElementById('f-status');
+  statuses.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o); });
+  const freqs = [...new Set(DATA.map(d=>d.frequency))].sort();
+  const fsel = document.getElementById('f-freq');
+  freqs.forEach(f=>{ const o=document.createElement('option'); o.value=f; o.textContent=f; fsel.appendChild(o); });
+}
+
+function currentFiltered(){
+  const status = document.getElementById('f-status').value;
+  const freq = document.getElementById('f-freq').value;
+  const search = document.getElementById('f-search').value.toLowerCase();
+  return DATA.filter(d=>{
+    if(status!=='all' && d.status!==status) return false;
+    if(freq!=='all' && d.frequency!==freq) return false;
+    if(search && !(d.name.toLowerCase().includes(search) || (d.notes||'').toLowerCase().includes(search))) return false;
+    return true;
+  });
+}
+
+function sortBy(field){
+  if(sortField===field){ sortDir = sortDir==='asc'?'desc':'asc'; } else { sortField=field; sortDir='asc'; }
+  render();
+}
+
+function renderTable(){
+  const rows = currentFiltered();
+  rows.sort((a,b)=>{
+    let av = a[sortField], bv = b[sortField];
+    if(sortField==='amount'){ av = av==null?-1:av; bv = bv==null?-1:bv; }
+    else { av = (av||'').toString().toLowerCase(); bv=(bv||'').toString().toLowerCase(); }
+    if(av<bv) return sortDir==='asc'?-1:1;
+    if(av>bv) return sortDir==='asc'?1:-1;
+    return 0;
+  });
+  document.getElementById('table-count').textContent = `Showing ${rows.length} of ${DATA.length} tools`;
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = rows.map(d=>`
+    <tr>
+      <td><strong>${d.name}</strong></td>
+      <td><span class="status-badge" style="background:${statusColor(d.status)}">${d.status}</span></td>
+      <td class="amount-cell">${fmtAmount(d)}</td>
+      <td>${d.frequency}</td>
+      <td>${d.last||'—'}</td>
+      <td>${d.seats||'—'}</td>
+      <td class="notes-cell">${d.notes||''}</td>
+    </tr>
+  `).join('');
+}
+
+let costChart, statusChart;
+function renderCharts(){
+  const activeRows = DATA.filter(d=>d.status.startsWith('Active') && d.chf).sort((a,b)=>b.chf-a.chf).slice(0,18);
+  const ctx1 = document.getElementById('cost-chart').getContext('2d');
+  if(costChart) costChart.destroy();
+  costChart = new Chart(ctx1,{
+    type:'bar',
+    data:{ labels: activeRows.map(d=>d.name),
+      datasets:[{ data: activeRows.map(d=>d.chf), backgroundColor:'#2f9e6eCC', borderRadius:4 }] },
+    options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{ legend:{display:false},
+        tooltip:{ callbacks:{ label:(c)=>{ const d=activeRows[c.dataIndex]; return `${d.currency} ${d.amount.toLocaleString()} / ${d.frequency.toLowerCase()} ≈ CHF ${Math.round(d.chf).toLocaleString()}/yr`; } } } },
+      scales:{ x:{ beginAtZero:true, ticks:{ callback:(v)=>'CHF '+v.toLocaleString() } } }
+    }
+  });
+
+  const groups = {};
+  DATA.forEach(d=>{ const g=statusGroup(d.status); groups[g]=(groups[g]||0)+1; });
+  const labels = Object.keys(groups);
+  const ctx2 = document.getElementById('status-chart').getContext('2d');
+  if(statusChart) statusChart.destroy();
+  statusChart = new Chart(ctx2,{
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:labels.map(l=>groups[l]), backgroundColor:labels.map(l=>statusColor(l)+'CC'), borderColor:'#fff', borderWidth:2 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'60%',
+      plugins:{ legend:{ position:'right', labels:{ usePointStyle:true, padding:14 } },
+        tooltip:{ callbacks:{ label:(c)=>{ const total=labels.reduce((s,l)=>s+groups[l],0); const pct=((c.parsed/total)*100).toFixed(0); return `${c.label}: ${c.parsed} (${pct}%)`; } } } }
+    }
+  });
+}
+
+function renderKPIs(){
+  document.getElementById('kpi-total').textContent = DATA.length;
+  const active = DATA.filter(d=>d.status.startsWith('Active'));
+  document.getElementById('kpi-active').textContent = active.length;
+  const chfTotal = active.reduce((s,d)=>s+(d.chf||0),0);
+  document.getElementById('kpi-active-cost').textContent = '≈ CHF ' + Math.round(chfTotal).toLocaleString() + '/yr (est., excl. items with unknown cost)';
+  document.getElementById('kpi-inactive').textContent = DATA.filter(d=>d.status==='Likely inactive').length;
+  document.getElementById('kpi-cancelled').textContent = DATA.filter(d=>d.status==='Cancelled').length;
+  document.getElementById('kpi-unclear').textContent = DATA.filter(d=>d.status==='Unclear' || d.status==='One-time').length;
+}
+
+function render(){ renderTable(); }
+
+populateFilters();
+renderKPIs();
+renderCharts();
+render();
+</script>
+</body>
+</html>

@@ -65,9 +65,9 @@ export default function Navbar() {
               <ul className="rounded-md border border-ink/15 bg-bg p-1.5 shadow-xl">
                 {solutions.map(([l, h], i) => (
                   <li key={l}>
-                    <a href={h} className="flex items-center justify-between rounded px-3 py-2 hover:bg-accent hover:text-on-accent">
+                    <Link href={h} className="flex items-center justify-between rounded px-3 py-2 hover:bg-accent hover:text-on-accent">
                       <span><span className="mr-2 opacity-50">0{i + 1}</span>{l}</span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -75,13 +75,12 @@ export default function Navbar() {
           </li>
           {links.map(([l, h]) => (
             <li key={h}>
-              <a href={h} className={linkCls}><Scramble text={l} /></a>
+              <Link href={h} className={linkCls}><Scramble text={l} /></Link>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex"><Link href="/work" className="btn btn-ghost !py-2">Work done</Link></span>
           <Link href="/#contact" className="btn btn-accent !py-2">Book a call</Link>
           <button
             className="ml-1 flex h-9 w-9 flex-col items-center justify-center gap-1.5 lg:hidden"
@@ -98,9 +97,9 @@ export default function Navbar() {
 
       {menu && (
         <ul className="border-t border-ink/10 bg-bg px-5 py-3 font-mono text-sm lg:hidden">
-          {[["Solutions", "/#solutions"] as const, ...links, ["About AI", "/#ai"] as const].map(([l, h]) => (
+          {[["Solutions", "/#solutions"] as const, ...links].map(([l, h]) => (
             <li key={h + l}>
-              <a href={h} onClick={() => setMenu(false)} className="block border-b border-ink/10 py-3">{l}</a>
+              <Link href={h} onClick={() => setMenu(false)} className="block border-b border-ink/10 py-3">{l}</Link>
             </li>
           ))}
         </ul>

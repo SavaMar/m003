@@ -18,7 +18,7 @@ export default function AboutAi() {
     <section id="ai" className="grad-ai">
       <div className="mx-auto grid max-w-7xl gap-x-14 gap-y-10 px-5 py-24 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]">
         <div className="lg:col-span-2">
-          <SectionHead eyebrow="06 / about AI" tone="accent"><span className="ai-magic">AI</span> is one tool.<br />Not the whole answer.</SectionHead>
+          <SectionHead eyebrow="07 / about AI" tone="accent"><span className="ai-magic">AI</span> is one tool.<br />Not the whole answer.</SectionHead>
         </div>
         <Reveal delay={140}>
           <p className="max-w-xl text-lg">Many people think AI is magic that will solve all their problems. It is not.</p>

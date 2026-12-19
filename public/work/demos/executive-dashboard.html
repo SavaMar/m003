@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumenfield Studio · Executive Finance Dashboard (case study, fictional data)</title>
+<meta name="description" content="Interactive case study: an executive finance dashboard for a fictional 24-person digital agency. All names, projects and figures are invented. EUR.">
+<style>
+:root{--bg:#eef2f4;--fg:#13202a;--surface:#f7f9fa;--card:#fff;--muted:#5c6b76;--border:#d5dde3;--ink:#0b3d3a;--ink-soft:#1a5c57;--accent:#0f766e;--accent-soft:#ccf0eb;--pos:#0f766e;--neg:#b42318;--neg-soft:#fee4e2;--warn:#b45309;--warn-soft:#fef3c7;--blue:#2563eb;--violet:#6d28d9;--slate:#94a3b8;--orange:#c2410c;--secondary:#e6edf0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","DM Sans",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.glow{position:absolute;inset:0 0 auto 0;height:520px;background:radial-gradient(1200px 500px at 12% -10%,rgba(15,118,110,.14),transparent 55%);pointer-events:none}
+.wrap{position:relative;max-width:1152px;margin:0 auto;padding:0 24px 56px}
+.banner{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center;position:relative}
+.banner b{color:var(--accent-soft)}
+h1,h2,h3,.disp{font-family:"Fraunces",Georgia,"Times New Roman",serif;color:var(--ink);letter-spacing:-.01em;margin:0}
+header.top{padding:36px 0 8px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+header.top h1{font-size:38px;font-weight:600;line-height:1.1}
+.sub{color:var(--muted);max-width:680px;margin:8px 0 0}
+.toprow{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.meta{border:1px solid var(--border);background:rgba(255,255,255,.8);border-radius:16px;padding:10px 16px;font-size:13px}
+.meta p{margin:0}.meta .m{color:var(--muted)}.meta .v{font-weight:600;color:var(--ink)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;border:1px solid rgba(213,221,227,.8);background:rgba(255,255,255,.9);border-radius:16px;padding:6px;margin:22px 0 28px;position:sticky;top:8px;z-index:20;backdrop-filter:blur(6px)}
+nav.tabs a{display:inline-flex;gap:7px;align-items:center;padding:8px 11px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+nav.tabs a:hover{background:var(--bg);color:var(--ink)}
+nav.tabs a.on{background:var(--ink);color:#fff}
+nav.tabs svg{width:16px;height:16px;flex:none}
+.secnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.secnav button{border:1px solid var(--border);background:#fff;color:var(--ink-soft);border-radius:999px;padding:6px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.secnav button:hover{background:var(--accent-soft);border-color:var(--accent)}
+section.sec{margin-bottom:48px;scroll-margin-top:84px}
+.sechead{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.ico{flex:none;width:36px;height:36px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-top:2px}
+.ico svg{width:18px;height:18px}
+.sechead h2{font-size:25px;font-weight:600}
+.sechead p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:760px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+@media(max-width:560px){.g3,.g4{grid-template-columns:1fr}header.top h1{font-size:30px}}
+.panel{background:rgba(255,255,255,.92);border:1px solid rgba(213,221,227,.9);border-radius:16px;padding:20px 22px;box-shadow:0 1px 0 rgba(19,32,42,.04);min-width:0}
+.panel>h3{font-size:18px;font-weight:600}
+.panel>.d{color:var(--muted);font-size:13px;margin:2px 0 12px}
+.stack>*+*{margin-top:16px}
+.tile{background:#fff;border:1px solid rgba(213,221,227,.9);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile .l{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);font-weight:600}
+.tile .l svg{width:16px;height:16px;flex:none;color:var(--accent)}
+.tile .v{font-family:"Fraunces",Georgia,serif;font-size:28px;font-weight:600;color:var(--ink);line-height:1.15}
+.tile .h{font-size:12px;color:var(--muted)}
+.tile.negative .v{color:var(--neg)}.tile.warning .v{color:var(--warn)}.tile.positive .v{color:var(--pos)}
+.tile.click{cursor:pointer;transition:transform .12s,box-shadow .12s}.tile.click:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(19,32,42,.08)}
+.cta{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid rgba(15,118,110,.3);background:rgba(204,240,235,.6);border-radius:16px;padding:16px 20px;text-decoration:none;color:inherit;cursor:pointer}
+.cta:hover{background:var(--accent-soft)}.cta b{display:block;color:var(--ink)}.cta span{font-size:13.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface)}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid #e8eef1;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:#f3f8f8}
+tr.tot td{font-weight:700;background:var(--surface);border-top:1px solid var(--border)}
+tr.detail>td{background:#f7fafa;padding:14px 18px}
+.r{text-align:right;font-variant-numeric:tabular-nums}.nw{white-space:nowrap}
+.neg{color:var(--neg)}.pos{color:var(--pos)}.warn{color:var(--warn)}.mut{color:var(--muted)}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--accent-soft);color:var(--ink)}.pill.bad{background:var(--neg-soft);color:var(--neg)}.pill.wa{background:var(--warn-soft);color:var(--warn)}.pill.gr{background:var(--secondary);color:var(--muted)}.pill.bl{background:#dbeafe;color:#1e40af}
+.chev{display:inline-block;transition:transform .15s;color:var(--muted);margin-right:4px}.open .chev{transform:rotate(90deg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg.ch{width:100%;height:auto;display:block;overflow:visible}
+svg.ch text{font:11px -apple-system,"Segoe UI",sans-serif;fill:#7a8892}
+svg.ch text.hl{font-weight:600;font-size:11px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+svg.ch text.hl.nb{stroke:none}
+svg.ch .gd{opacity:0;transition:opacity .12s}svg.ch .hv:hover .gd{opacity:1}
+.legend i.ln{width:16px;height:0;border-radius:0;vertical-align:3px}
+.hb{display:grid;grid-template-columns:minmax(150px,210px) 1fr 80px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+.hb .bar{height:12px;background:var(--secondary);border-radius:6px;overflow:hidden;display:flex}
+.hb .bar i{display:block;height:100%}
+.hb .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.hb .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctl{display:grid;grid-template-columns:minmax(180px,1fr) 200px 74px;gap:12px;align-items:center;margin:10px 0;font-size:13.5px}
+.ctl output{text-align:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #e8eef1;font-size:13.5px;cursor:pointer}
+.sw:last-child{border-bottom:0}
+.sw input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.sw .a{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw small{display:block;color:var(--muted);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=number]{font:inherit;border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:#fff;color:var(--fg)}
+button.b{font:inherit;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer}
+button.b:hover{background:var(--accent-soft);border-color:var(--accent)}
+button.b.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:inline-flex;gap:4px;background:var(--secondary);padding:4px;border-radius:12px;flex-wrap:wrap}
+.seg a{padding:6px 14px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:600;font-size:13.5px}
+.seg a.on{background:var(--ink);color:#fff}.seg a:hover:not(.on){background:#fff}
+.note{font-size:12.5px;color:var(--muted)}
+.callout{border-radius:12px;padding:12px 16px;font-size:13.5px;border:1px solid var(--border);background:var(--surface)}
+.callout.neg{background:var(--neg-soft);border-color:#f5b5ae;color:#7a1710}.callout.wa{background:var(--warn-soft);border-color:#f3d98a;color:#7a3a05}.callout.ok{background:var(--accent-soft);border-color:#9fded6;color:var(--ink)}
+.risk{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #e8eef1}.risk:last-child{border:0}
+.risk .n{width:30px;height:30px;border-radius:50%;background:var(--neg-soft);color:var(--neg);display:grid;place-items:center;font-weight:800}
+.risk.m .n{background:var(--warn-soft);color:var(--warn)}
+ul.t{margin:6px 0;padding-left:20px}ul.t li{margin:4px 0}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eef2f4;font-size:13.5px}.kv:last-child{border:0}.kv b{font-variant-numeric:tabular-nums}
+.prog{height:10px;background:var(--secondary);border-radius:6px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--accent)}
+#tip{position:fixed;z-index:99;pointer-events:none;background:#13202a;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;max-width:280px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#tip b{color:#9fded6}
+footer{margin-top:40px;text-align:center;font-size:12px;color:var(--muted)}
+.fade{animation:f .35s ease both}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600;color:var(--ink-soft)}
+.check{display:inline-flex;align-items:center;gap:6px}
+.glossary dt{font-weight:700;color:var(--ink);margin-top:10px}.glossary dd{margin:2px 0 0;color:var(--muted)}
+
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#cfe3df;border:1px solid #cfe3df;border-radius:14px;overflow:hidden;margin:0 0 16px;font-size:13px;line-height:1.45}
+.why>div{background:#f4fbfa;padding:10px 14px;color:#2b3d45}
+.why span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+body.noexp .why{display:none}
+@media(max-width:800px){.why{grid-template-columns:1fr}}
+.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:center;background:linear-gradient(135deg,#fff 0%,#f1faf8 100%);border:1px solid rgba(213,221,227,.9);border-radius:20px;padding:28px 30px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.facts>div{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px}.facts span{display:block;font-size:12px;color:var(--muted);font-weight:600}.facts b{font-family:Georgia,serif;font-size:22px;color:var(--ink)}
+button.b svg{width:14px;height:14px;vertical-align:-2px;margin-left:4px}
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:800px){.chapters{grid-template-columns:1fr}}
+.chapter{display:grid;grid-template-columns:44px 1fr;gap:14px;background:#fff;border:1px solid rgba(213,221,227,.9);border-radius:16px;padding:18px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.chapter:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(19,32,42,.08)}
+.chapter .cn{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 18px Georgia,serif}
+.chapter h3{font-size:18px;margin-bottom:6px}.chapter p{margin:4px 0;font-size:13.5px;color:#34464f}.chapter p b{color:var(--ink)}
+.chapter .open{display:inline-flex;gap:6px;align-items:center;margin-top:8px;font-weight:700;font-size:13px;color:var(--accent)}.chapter .open svg{width:14px;height:14px}
+ul.t.x li::marker{content:'✕  ';color:var(--neg)}ul.t.ok li::marker{content:'✓  ';color:var(--pos)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.src,.out{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;text-align:center;min-width:130px}
+.src b{display:block;color:var(--ink)}.src span{font-size:12px;color:var(--muted)}.out{background:var(--accent-soft);border-color:#9fded6;font-weight:700;color:var(--ink);min-width:0}
+.flowarrow{text-align:center;color:var(--slate);margin:8px 0}.model{max-width:560px;margin:0 auto;text-align:center;background:var(--ink);color:#fff;border-radius:14px;padding:14px 18px}.model b{display:block;font-family:Georgia,serif;font-size:18px}.model span{font-size:13px;color:#cfe9e5}
+.sctabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.sctab{font:inherit;text-align:left;border:1px solid var(--border);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;display:grid;grid-template-columns:10px auto;column-gap:8px;align-items:center}
+.sctab i{width:10px;height:10px;border-radius:50%;grid-row:span 2}.sctab b{color:var(--ink);font-size:14px}.sctab span{font-size:12px;color:var(--muted)}
+.sctab.on{background:var(--ink);border-color:var(--ink)}.sctab.on b{color:#fff}.sctab.on span{color:#cfe9e5}
+.sctools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.sctools input{font:inherit;border:1px solid var(--border);border-radius:10px;padding:6px 10px;width:200px}
+.scgrid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start}@media(max-width:980px){.scgrid{grid-template-columns:1fr}}
+.scpick{position:sticky;top:78px}
+.plist{list-style:none;margin:0;padding:0 4px 0 0;max-height:min(62vh,560px);overflow:auto}
+#sc-out2 td:first-child,#bridge-out td:first-child{white-space:nowrap}
+.plist li{display:flex;gap:8px;align-items:flex-start;border:1px solid #e3eaee;border-radius:10px;padding:7px 9px;margin-bottom:5px}
+.plist li.on{border-color:#9fded6;background:#f0faf8}
+.plist label{display:flex;gap:8px;flex:1;cursor:pointer;min-width:0}.plist input{accent-color:var(--accent);margin-top:3px}
+.plist b{color:var(--ink);font-size:13.5px}.plist small{display:block;font-size:11.5px;color:var(--muted)}.plist small b{font-size:11.5px}
+.plist select{font-size:11.5px;padding:2px 4px;border-radius:7px}
+.empty{border:1px dashed var(--border);border-radius:16px;min-height:220px;display:grid;place-items:center;text-align:center;color:var(--muted);background:rgba(255,255,255,.6)}.empty svg{width:26px;height:26px}
+.ctl label small{font-weight:400}
+</style>
+</head>
+<body>
+<div class="banner"><b>Case study</b> · Interactive demo of an executive finance dashboard. The company, people, clients, projects and every figure are <b>fictional</b>; amounts in EUR.</div>
+<div class="glow"></div>
+<div class="wrap">
+  <header class="top fade">
+    <div class="toprow">
+      <div>
+        <p class="eyebrow">Lumenfield Studio GmbH</p>
+        <h1 id="ptitle">Overview</h1>
+        <p class="sub" id="psub"></p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="b" data-act="explain" title="Show or hide the demo explanations">Explanations: on</button><div class="meta" id="pmeta"></div></div>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Dashboard sections"></nav>
+  <main id="main"></main>
+  <footer>Executive dashboard · fictional case-study data · built as a single self-contained HTML file (no server, no external libraries)</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+const D = {"company":{"name":"Lumenfield Studio GmbH","short":"Lumenfield","floor":-400,"buffer":100,"vat":0.19,"load":1.17,"asOfPL":"Sep 2026","cashDate":"30 Sep","invoicesDate":"17 Oct","goalUtil":72},"pnl":[{"m":"Jan","revenue":448,"personnel":331,"other":88,"net":29},{"m":"Feb","revenue":462,"personnel":331,"other":91,"net":40},{"m":"Mar","revenue":471,"personnel":333,"other":94,"net":44},{"m":"Apr","revenue":430,"personnel":334,"other":90,"net":6},{"m":"May","revenue":410,"personnel":334,"other":93,"net":-17},{"m":"Jun","revenue":395,"personnel":336,"other":96,"net":-37},{"m":"Jul","revenue":360,"personnel":336,"other":87,"net":-63},{"m":"Aug","revenue":372,"personnel":335,"other":92,"net":-55},{"m":"Sep","revenue":385,"personnel":335,"other":95,"net":-45}],"balance":[{"m":"Jan","cash":520,"equity":789,"receivables":742,"wip":286,"payables":171},{"m":"Feb","cash":590,"equity":829,"receivables":760,"wip":301,"payables":183},{"m":"Mar","cash":640,"equity":873,"receivables":781,"wip":322,"payables":190},{"m":"Apr","cash":540,"equity":879,"receivables":735,"wip":318,"payables":176},{"m":"May","cash":440,"equity":862,"receivables":702,"wip":296,"payables":168},{"m":"Jun","cash":330,"equity":825,"receivables":688,"wip":281,"payables":172},{"m":"Jul","cash":210,"equity":762,"receivables":664,"wip":262,"payables":181},{"m":"Aug","cash":110,"equity":707,"receivables":651,"wip":249,"payables":190},{"m":"Sep","cash":40,"equity":662,"receivables":640,"wip":241,"payables":202}],"people":[{"id":0,"name":"Anselm Voigt","team":"Mgmt","title":"Managing Partner","pensum":1.0,"entryYear":2014,"gross":18400,"grossFT":18400,"group":1,"rate":288,"months":[{"m":"Jan","billable":33,"performance":163,"target":48},{"m":"Feb","billable":32,"performance":163,"target":48},{"m":"Mar","billable":33,"performance":163,"target":48},{"m":"Apr","billable":30,"performance":163,"target":48},{"m":"May","billable":30,"performance":163,"target":48},{"m":"Jun","billable":27,"performance":163,"target":48},{"m":"Jul","billable":25,"performance":163,"target":48},{"m":"Aug","billable":24,"performance":163,"target":48}],"overtime":23,"holiday":155,"rht":0,"loaded":21528,"notice":3,"billH":234,"perfH":1304,"goalH":384,"turnover":59448,"projCost":30139,"goalTurnover":99533,"topProjects":[["P2601",105],["P2606",60],["P2604",59]]},{"id":1,"name":"Livia Brandt","team":"Mgmt","title":"Partner, Operations","pensum":0.9,"entryYear":2014,"gross":15120,"grossFT":16800,"group":1,"rate":288,"months":[{"m":"Jan","billable":30,"performance":147,"target":43},{"m":"Feb","billable":30,"performance":147,"target":43},{"m":"Mar","billable":29,"performance":147,"target":43},{"m":"Apr","billable":25,"performance":147,"target":43},{"m":"May","billable":27,"performance":147,"target":43},{"m":"Jun","billable":23,"performance":147,"target":43},{"m":"Jul","billable":22,"performance":147,"target":43},{"m":"Aug","billable":22,"performance":147,"target":43}],"overtime":7,"holiday":51,"rht":0,"loaded":17690,"notice":3,"billH":208,"perfH":1176,"goalH":344,"turnover":49497,"projCost":24570,"goalTurnover":89165,"topProjects":[["P2606",85],["P2601",80],["P2604",35]]},{"id":2,"name":"Mira Okonkwo","team":"Strategy","title":"Head of Strategy","pensum":1.0,"entryYear":2016,"gross":14080,"grossFT":14080,"group":1,"rate":276,"months":[{"m":"Jan","billable":124,"performance":159,"target":120},{"m":"Feb","billable":130,"performance":152,"target":120},{"m":"Mar","billable":119,"performance":152,"target":120},{"m":"Apr","billable":118,"performance":155,"target":120},{"m":"May","billable":106,"performance":151,"target":120},{"m":"Jun","billable":104,"performance":155,"target":120},{"m":"Jul","billable":88,"performance":152,"target":120},{"m":"Aug","billable":93,"performance":155,"target":120}],"overtime":59,"holiday":39,"rht":0,"loaded":16474,"notice":3,"billH":882,"perfH":1231,"goalH":960,"turnover":194810,"projCost":87107,"goalTurnover":238464,"topProjects":[["P2602",385],["P2604",243],["P2607",218]]},{"id":3,"name":"Daniel Rosen","team":"Strategy","title":"Senior Strategist","pensum":1.0,"entryYear":2018,"gross":12640,"grossFT":12640,"group":1,"rate":276,"months":[{"m":"Jan","billable":101,"performance":153,"target":120},{"m":"Feb","billable":110,"performance":156,"target":120},{"m":"Mar","billable":112,"performance":152,"target":120},{"m":"Apr","billable":93,"performance":152,"target":120},{"m":"May","billable":97,"performance":153,"target":120},{"m":"Jun","billable":87,"performance":159,"target":120},{"m":"Jul","billable":77,"performance":153,"target":120},{"m":"Aug","billable":85,"performance":152,"target":120}],"overtime":30,"holiday":83,"rht":0,"loaded":14789,"notice":2,"billH":762,"perfH":1230,"goalH":960,"turnover":177601,"projCost":67568,"goalTurnover":238464,"topProjects":[["P2607",282],["P2602",268],["P2609",97]]},{"id":4,"name":"Sofia Lindgren","team":"Strategy","title":"Strategist","pensum":0.8,"entryYear":2020,"gross":9216,"grossFT":11520,"group":1,"rate":230,"months":[{"m":"Jan","billable":89,"performance":127,"target":96},{"m":"Feb","billable":91,"performance":122,"target":96},{"m":"Mar","billable":94,"performance":127,"target":96},{"m":"Apr","billable":77,"performance":119,"target":96},{"m":"May","billable":74,"performance":121,"target":96},{"m":"Jun","billable":73,"performance":125,"target":96},{"m":"Jul","billable":63,"performance":126,"target":96},{"m":"Aug","billable":73,"performance":120,"target":96}],"overtime":4,"holiday":31,"rht":0,"loaded":10783,"notice":2,"billH":634,"perfH":987,"goalH":768,"turnover":128061,"projCost":51219,"goalTurnover":158976,"topProjects":[["P2604",187],["P2602",123],["P2607",123]]},{"id":5,"name":"Kasper Nyholm","team":"Strategy","title":"Junior Strategist","pensum":1.0,"entryYear":2024,"gross":10240,"grossFT":10240,"group":3,"rate":161,"months":[{"m":"Jan","billable":50,"performance":160,"target":120},{"m":"Feb","billable":55,"performance":153,"target":120},{"m":"Mar","billable":54,"performance":153,"target":120},{"m":"Apr","billable":50,"performance":153,"target":120},{"m":"May","billable":47,"performance":158,"target":120},{"m":"Jun","billable":46,"performance":149,"target":120},{"m":"Jul","billable":40,"performance":153,"target":120},{"m":"Aug","billable":43,"performance":153,"target":120}],"overtime":-11,"holiday":37,"rht":20,"loaded":11981,"notice":2,"billH":385,"perfH":1232,"goalH":960,"turnover":51946,"projCost":27630,"goalTurnover":139104,"topProjects":[["P2602",114],["P2604",98],["P2611",57]]},{"id":6,"name":"Tomas Kerrigan","team":"Design","title":"Creative Director","pensum":1.0,"entryYear":2015,"gross":14720,"grossFT":14720,"group":1,"rate":228,"months":[{"m":"Jan","billable":110,"performance":155,"target":112},{"m":"Feb","billable":112,"performance":156,"target":112},{"m":"Mar","billable":112,"performance":157,"target":112},{"m":"Apr","billable":107,"performance":150,"target":112},{"m":"May","billable":92,"performance":150,"target":112},{"m":"Jun","billable":90,"performance":157,"target":112},{"m":"Jul","billable":85,"performance":159,"target":112},{"m":"Aug","billable":86,"performance":156,"target":112}],"overtime":-3,"holiday":127,"rht":0,"loaded":17222,"notice":3,"billH":794,"perfH":1240,"goalH":896,"turnover":148468,"projCost":82020,"goalTurnover":183859,"topProjects":[["P2606",336],["P2608",310],["P2612",116]]},{"id":7,"name":"Priya Raman","team":"Design","title":"Senior Designer","pensum":1.0,"entryYear":2019,"gross":11200,"grossFT":11200,"group":1,"rate":228,"months":[{"m":"Jan","billable":100,"performance":158,"target":112},{"m":"Feb","billable":93,"performance":159,"target":112},{"m":"Mar","billable":96,"performance":160,"target":112},{"m":"Apr","billable":84,"performance":153,"target":112},{"m":"May","billable":85,"performance":155,"target":112},{"m":"Jun","billable":75,"performance":151,"target":112},{"m":"Jul","billable":68,"performance":153,"target":112},{"m":"Aug","billable":75,"performance":159,"target":112}],"overtime":16,"holiday":27,"rht":0,"loaded":13104,"notice":2,"billH":676,"perfH":1248,"goalH":896,"turnover":136421,"projCost":53071,"goalTurnover":183859,"topProjects":[["P2601",231],["P2602",192],["P2605",168]]},{"id":8,"name":"Hannah Weiss","team":"Design","title":"Senior Designer","pensum":0.8,"entryYear":2019,"gross":8192,"grossFT":10240,"group":1,"rate":228,"months":[{"m":"Jan","billable":79,"performance":123,"target":90},{"m":"Feb","billable":84,"performance":124,"target":90},{"m":"Mar","billable":85,"performance":124,"target":90},{"m":"Apr","billable":72,"performance":120,"target":90},{"m":"May","billable":73,"performance":125,"target":90},{"m":"Jun","billable":68,"performance":119,"target":90},{"m":"Jul","billable":60,"performance":121,"target":90},{"m":"Aug","billable":65,"performance":120,"target":90}],"overtime":21,"holiday":73,"rht":0,"loaded":9585,"notice":2,"billH":586,"perfH":976,"goalH":720,"turnover":125885,"projCost":42085,"goalTurnover":147744,"topProjects":[["P2601",180],["P2605",115],["P2608",111]]},{"id":9,"name":"Luca Ferrante","team":"Design","title":"Designer","pensum":1.0,"entryYear":2021,"gross":10560,"grossFT":10560,"group":2,"rate":190,"months":[{"m":"Jan","billable":110,"performance":154,"target":112},{"m":"Feb","billable":118,"performance":151,"target":112},{"m":"Mar","billable":116,"performance":154,"target":112},{"m":"Apr","billable":107,"performance":155,"target":112},{"m":"May","billable":98,"performance":153,"target":112},{"m":"Jun","billable":92,"performance":159,"target":112},{"m":"Jul","billable":79,"performance":158,"target":112},{"m":"Aug","billable":85,"performance":159,"target":112}],"overtime":32,"holiday":40,"rht":40,"loaded":12355,"notice":2,"billH":805,"perfH":1243,"goalH":896,"turnover":126693,"projCost":59690,"goalTurnover":153216,"topProjects":[["P2604",205],["P2605",202],["P2602",188]]},{"id":10,"name":"Ines Duarte","team":"Design","title":"Designer","pensum":1.0,"entryYear":2022,"gross":9280,"grossFT":9280,"group":2,"rate":190,"months":[{"m":"Jan","billable":114,"performance":154,"target":112},{"m":"Feb","billable":113,"performance":159,"target":112},{"m":"Mar","billable":115,"performance":151,"target":112},{"m":"Apr","billable":102,"performance":150,"target":112},{"m":"May","billable":91,"performance":150,"target":112},{"m":"Jun","billable":94,"performance":154,"target":112},{"m":"Jul","billable":84,"performance":159,"target":112},{"m":"Aug","billable":88,"performance":157,"target":112}],"overtime":2,"holiday":45,"rht":40,"loaded":10858,"notice":2,"billH":801,"perfH":1234,"goalH":896,"turnover":141442,"projCost":52186,"goalTurnover":153216,"topProjects":[["P2605",240],["P2604",216],["P2610",190]]},{"id":11,"name":"Oskar Berg","team":"Design","title":"Motion Designer","pensum":1.0,"entryYear":2023,"gross":8320,"grossFT":8320,"group":2,"rate":190,"months":[{"m":"Jan","billable":105,"performance":153,"target":112},{"m":"Feb","billable":108,"performance":149,"target":112},{"m":"Mar","billable":120,"performance":154,"target":112},{"m":"Apr","billable":98,"performance":157,"target":112},{"m":"May","billable":94,"performance":151,"target":112},{"m":"Jun","billable":87,"performance":158,"target":112},{"m":"Jul","billable":82,"performance":157,"target":112},{"m":"Aug","billable":90,"performance":155,"target":112}],"overtime":24,"holiday":51,"rht":20,"loaded":9734,"notice":2,"billH":784,"perfH":1234,"goalH":896,"turnover":126428,"projCost":45749,"goalTurnover":153216,"topProjects":[["P2601",258],["P2604",190],["P2606",188]]},{"id":12,"name":"Zoe Maddox","team":"Design","title":"Junior Designer","pensum":1.0,"entryYear":2025,"gross":7360,"grossFT":7360,"group":3,"rate":133,"months":[{"m":"Jan","billable":48,"performance":154,"target":112},{"m":"Feb","billable":51,"performance":152,"target":112},{"m":"Mar","billable":53,"performance":158,"target":112},{"m":"Apr","billable":45,"performance":159,"target":112},{"m":"May","billable":44,"performance":158,"target":112},{"m":"Jun","billable":42,"performance":150,"target":112},{"m":"Jul","billable":38,"performance":158,"target":112},{"m":"Aug","billable":37,"performance":151,"target":112}],"overtime":20,"holiday":43,"rht":20,"loaded":8611,"notice":2,"billH":358,"perfH":1240,"goalH":896,"turnover":37632,"projCost":18513,"goalTurnover":107251,"topProjects":[["P2610",107],["P2606",103],["P2608",75]]},{"id":13,"name":"Jonas Hartl","team":"Engineering","title":"Head of Engineering","pensum":1.0,"entryYear":2016,"gross":15360,"grossFT":15360,"group":1,"rate":222,"months":[{"m":"Jan","billable":108,"performance":155,"target":115},{"m":"Feb","billable":111,"performance":153,"target":115},{"m":"Mar","billable":109,"performance":149,"target":115},{"m":"Apr","billable":98,"performance":150,"target":115},{"m":"May","billable":93,"performance":157,"target":115},{"m":"Jun","billable":84,"performance":152,"target":115},{"m":"Jul","billable":79,"performance":151,"target":115},{"m":"Aug","billable":78,"performance":158,"target":115}],"overtime":14,"holiday":84,"rht":0,"loaded":17971,"notice":3,"billH":760,"perfH":1225,"goalH":920,"turnover":153406,"projCost":81768,"goalTurnover":183816,"topProjects":[["P2603",181],["P2601",152],["P2602",140]]},{"id":14,"name":"Amara Diallo","team":"Engineering","title":"Lead Developer","pensum":1.0,"entryYear":2018,"gross":12160,"grossFT":12160,"group":1,"rate":222,"months":[{"m":"Jan","billable":116,"performance":152,"target":115},{"m":"Feb","billable":113,"performance":151,"target":115},{"m":"Mar","billable":112,"performance":154,"target":115},{"m":"Apr","billable":108,"performance":153,"target":115},{"m":"May","billable":102,"performance":156,"target":115},{"m":"Jun","billable":96,"performance":154,"target":115},{"m":"Jul","billable":89,"performance":149,"target":115},{"m":"Aug","billable":90,"performance":158,"target":115}],"overtime":36,"holiday":70,"rht":0,"loaded":14227,"notice":2,"billH":826,"perfH":1227,"goalH":920,"turnover":153667,"projCost":70513,"goalTurnover":183816,"topProjects":[["P2601",306],["P2603",214],["P2602",158]]},{"id":15,"name":"Viktor Sokolov","team":"Engineering","title":"Senior Developer","pensum":1.0,"entryYear":2019,"gross":11840,"grossFT":11840,"group":1,"rate":222,"months":[{"m":"Jan","billable":109,"performance":159,"target":115},{"m":"Feb","billable":114,"performance":156,"target":115},{"m":"Mar","billable":112,"performance":155,"target":115},{"m":"Apr","billable":96,"performance":158,"target":115},{"m":"May","billable":96,"performance":150,"target":115},{"m":"Jun","billable":92,"performance":155,"target":115},{"m":"Jul","billable":76,"performance":159,"target":115},{"m":"Aug","billable":85,"performance":156,"target":115}],"overtime":33,"holiday":61,"rht":0,"loaded":13853,"notice":2,"billH":780,"perfH":1248,"goalH":920,"turnover":130364,"projCost":64849,"goalTurnover":183816,"topProjects":[["P2606",247],["P2605",245],["P2602",177]]},{"id":16,"name":"Clara Houben","team":"Engineering","title":"Developer","pensum":0.8,"entryYear":2021,"gross":8960,"grossFT":11200,"group":1,"rate":185,"months":[{"m":"Jan","billable":89,"performance":125,"target":92},{"m":"Feb","billable":94,"performance":121,"target":92},{"m":"Mar","billable":93,"performance":125,"target":92},{"m":"Apr","billable":84,"performance":127,"target":92},{"m":"May","billable":82,"performance":121,"target":92},{"m":"Jun","billable":71,"performance":120,"target":92},{"m":"Jul","billable":67,"performance":125,"target":92},{"m":"Aug","billable":67,"performance":124,"target":92}],"overtime":38,"holiday":82,"rht":0,"loaded":10483,"notice":2,"billH":647,"perfH":988,"goalH":736,"turnover":104489,"projCost":50941,"goalTurnover":122544,"topProjects":[["P2603",151],["P2608",136],["P2601",127]]},{"id":17,"name":"Mateo Ruiz","team":"Engineering","title":"Developer","pensum":1.0,"entryYear":2022,"gross":10560,"grossFT":10560,"group":1,"rate":185,"months":[{"m":"Jan","billable":102,"performance":156,"target":115},{"m":"Feb","billable":107,"performance":154,"target":115},{"m":"Mar","billable":101,"performance":156,"target":115},{"m":"Apr","billable":95,"performance":154,"target":115},{"m":"May","billable":90,"performance":149,"target":115},{"m":"Jun","billable":82,"performance":156,"target":115},{"m":"Jul","billable":78,"performance":154,"target":115},{"m":"Aug","billable":78,"performance":156,"target":115}],"overtime":-8,"holiday":12,"rht":0,"loaded":12355,"notice":2,"billH":733,"perfH":1235,"goalH":920,"turnover":136756,"projCost":54362,"goalTurnover":153180,"topProjects":[["P2601",308],["P2608",242],["P2603",154]]},{"id":18,"name":"Nils Kjaer","team":"Engineering","title":"Developer","pensum":1.0,"entryYear":2023,"gross":8960,"grossFT":8960,"group":2,"rate":185,"months":[{"m":"Jan","billable":95,"performance":157,"target":115},{"m":"Feb","billable":107,"performance":157,"target":115},{"m":"Mar","billable":102,"performance":154,"target":115},{"m":"Apr","billable":94,"performance":160,"target":115},{"m":"May","billable":84,"performance":150,"target":115},{"m":"Jun","billable":83,"performance":153,"target":115},{"m":"Jul","billable":79,"performance":153,"target":115},{"m":"Aug","billable":78,"performance":150,"target":115}],"overtime":36,"holiday":93,"rht":0,"loaded":10483,"notice":2,"billH":722,"perfH":1234,"goalH":920,"turnover":118254,"projCost":45405,"goalTurnover":153180,"topProjects":[["P2605",190],["P2602",177],["P2601",148]]},{"id":19,"name":"Yuki Tanabe","team":"Engineering","title":"Junior Developer","pensum":1.0,"entryYear":2025,"gross":8000,"grossFT":8000,"group":3,"rate":130,"months":[{"m":"Jan","billable":59,"performance":156,"target":115},{"m":"Feb","billable":60,"performance":156,"target":115},{"m":"Mar","billable":59,"performance":149,"target":115},{"m":"Apr","billable":51,"performance":156,"target":115},{"m":"May","billable":50,"performance":151,"target":115},{"m":"Jun","billable":47,"performance":155,"target":115},{"m":"Jul","billable":43,"performance":156,"target":115},{"m":"Aug","billable":44,"performance":156,"target":115}],"overtime":31,"holiday":58,"rht":20,"loaded":9360,"notice":2,"billH":413,"perfH":1235,"goalH":920,"turnover":41768,"projCost":23225,"goalTurnover":107640,"topProjects":[["P2606",128],["P2610",102],["P2603",95]]},{"id":20,"name":"Greta Albrecht","team":"Delivery","title":"Senior Project Manager","pensum":1.0,"entryYear":2017,"gross":11520,"grossFT":11520,"group":1,"rate":198,"months":[{"m":"Jan","billable":74,"performance":151,"target":88},{"m":"Feb","billable":75,"performance":159,"target":88},{"m":"Mar","billable":83,"performance":154,"target":88},{"m":"Apr","billable":74,"performance":150,"target":88},{"m":"May","billable":68,"performance":158,"target":88},{"m":"Jun","billable":64,"performance":150,"target":88},{"m":"Jul","billable":60,"performance":153,"target":88},{"m":"Aug","billable":59,"performance":160,"target":88}],"overtime":68,"holiday":32,"rht":0,"loaded":13478,"notice":2,"billH":557,"perfH":1235,"goalH":704,"turnover":109678,"projCost":45067,"goalTurnover":125453,"topProjects":[["P2605",268],["P2604",164],["P2608",103]]},{"id":21,"name":"Samir Haddad","team":"Delivery","title":"Project Manager","pensum":1.0,"entryYear":2022,"gross":10240,"grossFT":10240,"group":2,"rate":165,"months":[{"m":"Jan","billable":79,"performance":160,"target":88},{"m":"Feb","billable":80,"performance":153,"target":88},{"m":"Mar","billable":81,"performance":154,"target":88},{"m":"Apr","billable":69,"performance":150,"target":88},{"m":"May","billable":70,"performance":151,"target":88},{"m":"Jun","billable":64,"performance":149,"target":88},{"m":"Jul","billable":60,"performance":160,"target":88},{"m":"Aug","billable":63,"performance":155,"target":88}],"overtime":24,"holiday":51,"rht":40,"loaded":11981,"notice":2,"billH":566,"perfH":1232,"goalH":704,"turnover":71357,"projCost":40735,"goalTurnover":104544,"topProjects":[["P2602",200],["P2605",179],["P2606",116]]},{"id":22,"name":"Elin Forsberg","team":"Delivery","title":"Project Coordinator","pensum":0.8,"entryYear":2024,"gross":7168,"grossFT":8960,"group":3,"rate":115,"months":[{"m":"Jan","billable":30,"performance":123,"target":70},{"m":"Feb","billable":32,"performance":123,"target":70},{"m":"Mar","billable":32,"performance":126,"target":70},{"m":"Apr","billable":27,"performance":125,"target":70},{"m":"May","billable":27,"performance":121,"target":70},{"m":"Jun","billable":24,"performance":126,"target":70},{"m":"Jul","billable":22,"performance":125,"target":70},{"m":"Aug","billable":22,"performance":122,"target":70}],"overtime":19,"holiday":48,"rht":20,"loaded":8387,"notice":2,"billH":216,"perfH":991,"goalH":560,"turnover":20426,"projCost":13564,"goalTurnover":57960,"topProjects":[["P2606",76],["P2605",70],["P2603",47]]},{"id":23,"name":"Rosa Quinn","team":"Ops","title":"Office & Finance","pensum":0.8,"entryYear":2019,"gross":6912,"grossFT":8640,"group":1,"rate":0,"months":[{"m":"Jan","billable":0,"performance":125,"target":0},{"m":"Feb","billable":0,"performance":122,"target":0},{"m":"Mar","billable":0,"performance":128,"target":0},{"m":"Apr","billable":0,"performance":125,"target":0},{"m":"May","billable":0,"performance":127,"target":0},{"m":"Jun","billable":0,"performance":124,"target":0},{"m":"Jul","billable":0,"performance":124,"target":0},{"m":"Aug","billable":0,"performance":122,"target":0}],"overtime":0,"holiday":56,"rht":0,"loaded":8087,"notice":2,"billH":0,"perfH":997,"goalH":0,"turnover":0,"projCost":0,"goalTurnover":0,"topProjects":[]}],"projects":[{"code":"P2601","client":"Alpenglow Mobility","name":"Rider app relaunch","category":"Product development","model":"Hourly","weight":14,"realisation":0.97,"start":"Jan","orderedLeft":83,"hours":1895,"rateCard":456.8,"cost":160.2,"team":[{"person":"Anselm Voigt","pid":0,"hours":105,"revShare":33048,"cost":14128},{"person":"Livia Brandt","pid":1,"hours":80,"revShare":25180,"cost":9828},{"person":"Priya Raman","pid":7,"hours":231,"revShare":57559,"cost":18919},{"person":"Hannah Weiss","pid":8,"hours":180,"revShare":44851,"cost":13479},{"person":"Oskar Berg","pid":11,"hours":258,"revShare":53572,"cost":15696},{"person":"Jonas Hartl","pid":13,"hours":152,"revShare":36878,"cost":17072},{"person":"Amara Diallo","pid":14,"hours":306,"revShare":74241,"cost":27209},{"person":"Clara Houben","pid":16,"hours":127,"revShare":25677,"cost":10401},{"person":"Mateo Ruiz","pid":17,"hours":308,"revShare":62272,"cost":23783},{"person":"Nils Kjaer","pid":18,"hours":148,"revShare":29923,"cost":9697}],"revenue":443.2,"hoursByPerson":1895,"invoices":[{"no":"RE-26142","month":"Jul","issued":"2026-07-25","due":"2026-08-24","net":62200,"gross":74018,"status":"paid"},{"no":"RE-26143","month":"Aug","issued":"2026-08-22","due":"2026-09-21","net":53100,"gross":63189,"status":"paid"},{"no":"RE-26144","month":"Sep","issued":"2026-09-10","due":"2026-10-10","net":48200,"gross":57358,"status":"overdue"},{"no":"RE-26148","month":"Oct","issued":"2026-10-13","due":"2026-11-12","net":36000,"gross":42840,"status":"open"}],"paid":137207,"waiting":100198,"issuedOctUnpaid":42840,"expected":{"Oct":34415,"Nov":95414,"Dec":39508},"leftGross":98770,"expected_total":169337,"margin":283.0},{"code":"P2602","client":"Brightwell Insurance","name":"Claims portal UX","category":"Product development","model":"Capped","weight":12,"realisation":0.56,"start":"Jan","orderedLeft":43,"hours":2206,"rateCard":559.6,"cost":191.5,"team":[{"person":"Mira Okonkwo","pid":2,"hours":385,"revShare":67044,"cost":39641},{"person":"Daniel Rosen","pid":3,"hours":268,"revShare":46670,"cost":24772},{"person":"Sofia Lindgren","pid":4,"hours":123,"revShare":17849,"cost":10362},{"person":"Kasper Nyholm","pid":5,"hours":114,"revShare":11580,"cost":8536},{"person":"Priya Raman","pid":7,"hours":192,"revShare":27620,"cost":15725},{"person":"Hannah Weiss","pid":8,"hours":84,"revShare":12084,"cost":6290},{"person":"Luca Ferrante","pid":9,"hours":188,"revShare":22537,"cost":14517},{"person":"Jonas Hartl","pid":13,"hours":140,"revShare":19610,"cost":15725},{"person":"Amara Diallo","pid":14,"hours":158,"revShare":22131,"cost":14049},{"person":"Viktor Sokolov","pid":15,"hours":177,"revShare":24792,"cost":15325},{"person":"Nils Kjaer","pid":18,"hours":177,"revShare":20660,"cost":11597},{"person":"Samir Haddad","pid":21,"hours":200,"revShare":20821,"cost":14976}],"revenue":313.4,"hoursByPerson":2206,"invoices":[{"no":"RE-26151","month":"Jul","issued":"2026-07-13","due":"2026-08-12","net":46400,"gross":55216,"status":"paid"},{"no":"RE-26154","month":"Aug","issued":"2026-08-10","due":"2026-09-09","net":44200,"gross":52598,"status":"paid"},{"no":"RE-26155","month":"Sep","issued":"2026-09-19","due":"2026-10-19","net":41700,"gross":49623,"status":"open"},{"no":"RE-26159","month":"Oct","issued":"2026-10-09","due":"2026-11-08","net":18600,"gross":22134,"status":"open"}],"paid":107814,"waiting":71757,"issuedOctUnpaid":22134,"expected":{"Oct":49623,"Nov":37485,"Dec":20468},"leftGross":51170,"expected_total":107576,"margin":121.9},{"code":"P2603","client":"Corvid Logistics","name":"Fleet dashboard","category":"Product development","model":"Capped","weight":10,"realisation":0.78,"start":"Feb","orderedLeft":31,"hours":842,"rateCard":182.4,"cost":72.3,"team":[{"person":"Jonas Hartl","pid":13,"hours":181,"revShare":35324,"cost":20330},{"person":"Amara Diallo","pid":14,"hours":214,"revShare":41764,"cost":19029},{"person":"Clara Houben","pid":16,"hours":151,"revShare":24558,"cost":12367},{"person":"Mateo Ruiz","pid":17,"hours":154,"revShare":25046,"cost":11892},{"person":"Yuki Tanabe","pid":19,"hours":95,"revShare":10857,"cost":5558},{"person":"Elin Forsberg","pid":22,"hours":47,"revShare":4752,"cost":3080}],"revenue":142.3,"hoursByPerson":842,"invoices":[{"no":"RE-26161","month":"Jul","issued":"2026-07-03","due":"2026-08-02","net":21000,"gross":24990,"status":"paid"},{"no":"RE-26164","month":"Aug","issued":"2026-08-10","due":"2026-09-09","net":13900,"gross":16541,"status":"paid"},{"no":"RE-26168","month":"Sep","issued":"2026-09-04","due":"2026-10-04","net":16900,"gross":20111,"status":"paid"},{"no":"RE-26170","month":"Oct","issued":"2026-10-09","due":"2026-11-08","net":8300,"gross":9877,"status":"open"}],"paid":61642,"waiting":9877,"issuedOctUnpaid":9877,"expected":{"Oct":0,"Nov":20944,"Dec":14756},"leftGross":36890,"expected_total":35700,"margin":70.0},{"code":"P2604","client":"Delmar Foods","name":"Brand platform & packaging","category":"Brand","model":"Fixed fee","weight":9,"realisation":0.83,"start":"Jan","orderedLeft":26,"hours":1397,"rateCard":339.7,"cost":116.2,"team":[{"person":"Anselm Voigt","pid":0,"hours":59,"revShare":15888,"cost":7938},{"person":"Livia Brandt","pid":1,"hours":35,"revShare":9425,"cost":4300},{"person":"Mira Okonkwo","pid":2,"hours":243,"revShare":62710,"cost":25020},{"person":"Sofia Lindgren","pid":4,"hours":187,"revShare":40215,"cost":15753},{"person":"Kasper Nyholm","pid":5,"hours":98,"revShare":14753,"cost":7338},{"person":"Luca Ferrante","pid":9,"hours":205,"revShare":36419,"cost":15830},{"person":"Ines Duarte","pid":10,"hours":216,"revShare":38373,"cost":14658},{"person":"Oskar Berg","pid":11,"hours":190,"revShare":33754,"cost":11559},{"person":"Greta Albrecht","pid":20,"hours":164,"revShare":30362,"cost":13815}],"revenue":281.9,"hoursByPerson":1397,"invoices":[{"no":"RE-26172","month":"Jul","issued":"2026-07-11","due":"2026-08-10","net":38400,"gross":45696,"status":"paid"},{"no":"RE-26173","month":"Aug","issued":"2026-08-15","due":"2026-09-14","net":33500,"gross":39865,"status":"paid"},{"no":"RE-26175","month":"Sep","issued":"2026-09-16","due":"2026-10-16","net":33200,"gross":39508,"status":"open"},{"no":"RE-26178","month":"Oct","issued":"2026-10-10","due":"2026-11-09","net":23000,"gross":27370,"status":"open"}],"paid":85561,"waiting":66878,"issuedOctUnpaid":27370,"expected":{"Oct":23705,"Nov":52455,"Dec":12376},"leftGross":30940,"expected_total":88536,"margin":165.7},{"code":"P2605","client":"Everline Energy","name":"Customer portal 2.0","category":"Product development","model":"Hourly","weight":11,"realisation":0.95,"start":"Mar","orderedLeft":58,"hours":1799,"rateCard":400.8,"cost":142.2,"team":[{"person":"Priya Raman","pid":7,"hours":168,"revShare":40998,"cost":13759},{"person":"Hannah Weiss","pid":8,"hours":115,"revShare":28064,"cost":8612},{"person":"Luca Ferrante","pid":9,"hours":202,"revShare":41079,"cost":15598},{"person":"Ines Duarte","pid":10,"hours":240,"revShare":48807,"cost":16287},{"person":"Jonas Hartl","pid":13,"hours":122,"revShare":28989,"cost":13703},{"person":"Viktor Sokolov","pid":15,"hours":245,"revShare":58215,"cost":21212},{"person":"Nils Kjaer","pid":18,"hours":190,"revShare":37622,"cost":12449},{"person":"Greta Albrecht","pid":20,"hours":268,"revShare":56796,"cost":22576},{"person":"Samir Haddad","pid":21,"hours":179,"revShare":31612,"cost":13404},{"person":"Elin Forsberg","pid":22,"hours":70,"revShare":8616,"cost":4587}],"revenue":380.8,"hoursByPerson":1799,"invoices":[{"no":"RE-26181","month":"Jul","issued":"2026-07-15","due":"2026-08-14","net":54000,"gross":64260,"status":"paid"},{"no":"RE-26183","month":"Aug","issued":"2026-08-05","due":"2026-09-04","net":38400,"gross":45696,"status":"paid"},{"no":"RE-26186","month":"Sep","issued":"2026-09-13","due":"2026-10-13","net":49300,"gross":58667,"status":"overdue"},{"no":"RE-26188","month":"Oct","issued":"2026-10-06","due":"2026-11-05","net":20700,"gross":24633,"status":"open"}],"paid":109956,"waiting":83300,"issuedOctUnpaid":24633,"expected":{"Oct":35200,"Nov":68806,"Dec":27608},"leftGross":69020,"expected_total":131614,"margin":238.6},{"code":"P2606","client":"Fjord & Co Retail","name":"E-commerce replatform","category":"Product development","model":"Capped","weight":10,"realisation":0.54,"start":"Feb","orderedLeft":35,"hours":1570,"rateCard":353.9,"cost":133.9,"team":[{"person":"Anselm Voigt","pid":0,"hours":60,"revShare":10512,"cost":8073},{"person":"Livia Brandt","pid":1,"hours":85,"revShare":14892,"cost":10442},{"person":"Tomas Kerrigan","pid":6,"hours":336,"revShare":46604,"cost":36166},{"person":"Oskar Berg","pid":11,"hours":188,"revShare":21730,"cost":11437},{"person":"Zoe Maddox","pid":12,"hours":103,"revShare":8334,"cost":5543},{"person":"Amara Diallo","pid":14,"hours":115,"revShare":15531,"cost":10226},{"person":"Viktor Sokolov","pid":15,"hours":247,"revShare":33358,"cost":21386},{"person":"Clara Houben","pid":16,"hours":116,"revShare":13055,"cost":9500},{"person":"Yuki Tanabe","pid":19,"hours":128,"revShare":10123,"cost":7488},{"person":"Samir Haddad","pid":21,"hours":116,"revShare":11644,"cost":8686},{"person":"Elin Forsberg","pid":22,"hours":76,"revShare":5317,"cost":4980}],"revenue":191.1,"hoursByPerson":1570,"invoices":[{"no":"RE-26191","month":"Jul","issued":"2026-07-18","due":"2026-08-17","net":18000,"gross":21420,"status":"paid"},{"no":"RE-26193","month":"Aug","issued":"2026-08-26","due":"2026-09-25","net":17200,"gross":20468,"status":"paid"},{"no":"RE-26196","month":"Sep","issued":"2026-09-12","due":"2026-10-12","net":19200,"gross":22848,"status":"overdue"},{"no":"RE-26198","month":"Oct","issued":"2026-10-11","due":"2026-11-10","net":11800,"gross":14042,"status":"open"}],"paid":41888,"waiting":36890,"issuedOctUnpaid":14042,"expected":{"Oct":13709,"Nov":35676,"Dec":16660},"leftGross":41650,"expected_total":66045,"margin":57.2},{"code":"P2607","client":"Greenbridge Health","name":"Patient onboarding journey","category":"Consultancy","model":"Hourly","weight":7,"realisation":0.96,"start":"Apr","orderedLeft":20,"hours":623,"rateCard":187.3,"cost":58.9,"team":[{"person":"Mira Okonkwo","pid":2,"hours":218,"revShare":65056,"cost":22446},{"person":"Daniel Rosen","pid":3,"hours":282,"revShare":84155,"cost":26066},{"person":"Sofia Lindgren","pid":4,"hours":123,"revShare":30588,"cost":10362}],"revenue":179.8,"hoursByPerson":623,"invoices":[{"no":"RE-26201","month":"Jul","issued":"2026-07-08","due":"2026-08-07","net":22100,"gross":26299,"status":"paid"},{"no":"RE-26205","month":"Aug","issued":"2026-08-26","due":"2026-09-25","net":19200,"gross":22848,"status":"paid"},{"no":"RE-26208","month":"Sep","issued":"2026-09-07","due":"2026-10-07","net":27900,"gross":33201,"status":"overdue"},{"no":"RE-26212","month":"Oct","issued":"2026-10-03","due":"2026-11-02","net":14400,"gross":17136,"status":"open"}],"paid":49147,"waiting":50337,"issuedOctUnpaid":17136,"expected":{"Oct":19921,"Nov":37556,"Dec":9520},"leftGross":23800,"expected_total":66997,"margin":120.9},{"code":"P2608","client":"Halden Bank","name":"Design system","category":"Product development","model":"Hourly","weight":8,"realisation":0.98,"start":"Jan","orderedLeft":37,"hours":1375,"rateCard":305.9,"cost":116.3,"team":[{"person":"Tomas Kerrigan","pid":6,"hours":310,"revShare":78049,"cost":33368},{"person":"Hannah Weiss","pid":8,"hours":111,"revShare":27947,"cost":8312},{"person":"Ines Duarte","pid":10,"hours":123,"revShare":25807,"cost":8347},{"person":"Zoe Maddox","pid":12,"hours":75,"revShare":11015,"cost":4036},{"person":"Jonas Hartl","pid":13,"hours":133,"revShare":32605,"cost":14938},{"person":"Clara Houben","pid":16,"hours":136,"revShare":27783,"cost":11138},{"person":"Mateo Ruiz","pid":17,"hours":242,"revShare":49438,"cost":18687},{"person":"Nils Kjaer","pid":18,"hours":70,"revShare":14300,"cost":4586},{"person":"Yuki Tanabe","pid":19,"hours":72,"revShare":10336,"cost":4212},{"person":"Greta Albrecht","pid":20,"hours":103,"revShare":22520,"cost":8676}],"revenue":299.8,"hoursByPerson":1375,"invoices":[{"no":"RE-26216","month":"Jul","issued":"2026-07-16","due":"2026-08-15","net":38100,"gross":45339,"status":"paid"},{"no":"RE-26220","month":"Aug","issued":"2026-08-12","due":"2026-09-11","net":30200,"gross":35938,"status":"paid"},{"no":"RE-26224","month":"Sep","issued":"2026-09-15","due":"2026-10-15","net":46600,"gross":55454,"status":"paid"},{"no":"RE-26228","month":"Oct","issued":"2026-10-09","due":"2026-11-08","net":19700,"gross":23443,"status":"open"}],"paid":136731,"waiting":23443,"issuedOctUnpaid":23443,"expected":{"Oct":0,"Nov":36652,"Dec":17612},"leftGross":44030,"expected_total":54264,"margin":183.5},{"code":"P2609","client":"Ibis Hotels","name":"Loyalty programme concept","category":"Consultancy","model":"Fixed fee","weight":5,"realisation":0.86,"start":"May","orderedLeft":11,"hours":97,"rateCard":30.2,"cost":9.0,"team":[{"person":"Daniel Rosen","pid":3,"hours":97,"revShare":25900,"cost":8966}],"revenue":25.9,"hoursByPerson":97,"invoices":[{"no":"RE-26229","month":"Jul","issued":"2026-07-27","due":"2026-08-26","net":3400,"gross":4046,"status":"paid"},{"no":"RE-26233","month":"Aug","issued":"2026-08-25","due":"2026-09-24","net":3100,"gross":3689,"status":"paid"},{"no":"RE-26237","month":"Sep","issued":"2026-09-12","due":"2026-10-12","net":3500,"gross":4165,"status":"paid"}],"paid":11900,"waiting":0,"issuedOctUnpaid":0,"expected":{"Oct":0,"Nov":3927,"Dec":5236},"leftGross":13090,"expected_total":9163,"margin":16.9},{"code":"P2610","client":"Juniper Pharma","name":"Website relaunch","category":"Brand","model":"Capped","weight":6,"realisation":0.7,"start":"Mar","orderedLeft":16,"hours":1102,"rateCard":229.4,"cost":77.0,"team":[{"person":"Priya Raman","pid":7,"hours":57,"revShare":10244,"cost":4668},{"person":"Hannah Weiss","pid":8,"hours":72,"revShare":12939,"cost":5392},{"person":"Luca Ferrante","pid":9,"hours":178,"revShare":26658,"cost":13745},{"person":"Ines Duarte","pid":10,"hours":190,"revShare":28455,"cost":12894},{"person":"Oskar Berg","pid":11,"hours":116,"revShare":17372,"cost":7057},{"person":"Zoe Maddox","pid":12,"hours":107,"revShare":11217,"cost":5759},{"person":"Viktor Sokolov","pid":15,"hours":80,"revShare":13999,"cost":6926},{"person":"Clara Houben","pid":16,"hours":92,"revShare":13416,"cost":7535},{"person":"Nils Kjaer","pid":18,"hours":108,"revShare":15749,"cost":7076},{"person":"Yuki Tanabe","pid":19,"hours":102,"revShare":10452,"cost":5967}],"revenue":160.5,"hoursByPerson":1102,"invoices":[{"no":"RE-26240","month":"Jul","issued":"2026-07-13","due":"2026-08-12","net":20600,"gross":24514,"status":"paid"},{"no":"RE-26241","month":"Aug","issued":"2026-08-06","due":"2026-09-05","net":14200,"gross":16898,"status":"paid"},{"no":"RE-26243","month":"Sep","issued":"2026-09-08","due":"2026-10-08","net":21500,"gross":25585,"status":"paid"},{"no":"RE-26246","month":"Oct","issued":"2026-10-11","due":"2026-11-10","net":9300,"gross":11067,"status":"open"}],"paid":66997,"waiting":11067,"issuedOctUnpaid":11067,"expected":{"Oct":0,"Nov":16779,"Dec":7616},"leftGross":19040,"expected_total":24395,"margin":83.5},{"code":"P2611","client":"Kestrel Airlines","name":"Service blueprint","category":"Consultancy","model":"Hourly","weight":4,"realisation":0.94,"start":"Jun","orderedLeft":13,"hours":144,"rateCard":32.9,"cost":11.6,"team":[{"person":"Sofia Lindgren","pid":4,"hours":87,"revShare":21184,"cost":7329},{"person":"Kasper Nyholm","pid":5,"hours":57,"revShare":9716,"cost":4268}],"revenue":30.9,"hoursByPerson":144,"invoices":[{"no":"RE-26250","month":"Jul","issued":"2026-07-09","due":"2026-08-08","net":3500,"gross":4165,"status":"paid"},{"no":"RE-26251","month":"Aug","issued":"2026-08-10","due":"2026-09-09","net":3200,"gross":3808,"status":"paid"},{"no":"RE-26253","month":"Sep","issued":"2026-09-05","due":"2026-10-05","net":4500,"gross":5355,"status":"paid"}],"paid":13328,"waiting":0,"issuedOctUnpaid":0,"expected":{"Oct":0,"Nov":4641,"Dec":6188},"leftGross":15470,"expected_total":10829,"margin":19.3},{"code":"P2612","client":"Lindqvist Furniture","name":"Brand refresh","category":"Brand","model":"Fixed fee","weight":4,"realisation":0.8,"start":"Apr","orderedLeft":5,"hours":448,"rateCard":106.1,"cost":38.4,"team":[{"person":"Daniel Rosen","pid":3,"hours":84,"revShare":20876,"cost":7764},{"person":"Sofia Lindgren","pid":4,"hours":88,"revShare":18225,"cost":7413},{"person":"Kasper Nyholm","pid":5,"hours":52,"revShare":7538,"cost":3894},{"person":"Tomas Kerrigan","pid":6,"hours":116,"revShare":23815,"cost":12486},{"person":"Zoe Maddox","pid":12,"hours":59,"revShare":7066,"cost":3175},{"person":"Samir Haddad","pid":21,"hours":49,"revShare":7280,"cost":3669}],"revenue":84.8,"hoursByPerson":448,"invoices":[{"no":"RE-26257","month":"Jul","issued":"2026-07-03","due":"2026-08-02","net":13100,"gross":15589,"status":"paid"},{"no":"RE-26258","month":"Aug","issued":"2026-08-25","due":"2026-09-24","net":13000,"gross":15470,"status":"paid"},{"no":"RE-26259","month":"Sep","issued":"2026-09-04","due":"2026-10-04","net":9800,"gross":11662,"status":"open"},{"no":"RE-26260","month":"Oct","issued":"2026-10-06","due":"2026-11-05","net":4700,"gross":5593,"status":"open"}],"paid":31059,"waiting":17255,"issuedOctUnpaid":5593,"expected":{"Oct":6997,"Nov":12043,"Dec":2380},"leftGross":5950,"expected_total":21420,"margin":46.4},{"code":"P2613","client":"Marlow Telecom","name":"Retention analytics sprint","category":"Consultancy","model":"Hourly","weight":3,"realisation":0.96,"start":"Jul","orderedLeft":9,"hours":62,"rateCard":10.5,"cost":4.5,"team":[{"person":"Kasper Nyholm","pid":5,"hours":48,"revShare":8359,"cost":3594},{"person":"Elin Forsberg","pid":22,"hours":14,"revShare":1741,"cost":917}],"revenue":10.1,"hoursByPerson":62,"invoices":[],"paid":0,"waiting":0,"issuedOctUnpaid":0,"expected":{"Oct":0,"Nov":3213,"Dec":4284},"leftGross":10710,"expected_total":7497,"margin":5.6}],"deals":[{"client":"Alpenglow Mobility","name":"Rider app phase 2","stage":"Negotiation","amount":185,"prob":0.7,"close":"2026-10-28","owner":"Anselm Voigt","reason":""},{"client":"Everline Energy","name":"Smart-meter onboarding","stage":"Proposal sent","amount":142,"prob":0.5,"close":"2026-10-12","owner":"Livia Brandt","reason":""},{"client":"Halden Bank","name":"Design system rollout","stage":"Verbal yes","amount":96,"prob":0.9,"close":"2026-10-21","owner":"Anselm Voigt","reason":""},{"client":"Corvid Logistics","name":"Driver app MVP","stage":"Proposal sent","amount":210,"prob":0.4,"close":"2026-11-15","owner":"Livia Brandt","reason":""},{"client":"Greenbridge Health","name":"Care-team portal","stage":"Qualified","amount":118,"prob":0.25,"close":"2026-12-10","owner":"Mira Okonkwo","reason":""},{"client":"Northfield Utilities","name":"Brand & web refresh","stage":"Proposal sent","amount":78,"prob":0.5,"close":"2026-10-03","owner":"Mira Okonkwo","reason":""},{"client":"Ibis Hotels","name":"Loyalty app build","stage":"Negotiation","amount":164,"prob":0.6,"close":"2026-11-05","owner":"Livia Brandt","reason":""},{"client":"Orrin Capital","name":"Onboarding redesign","stage":"Qualified","amount":64,"prob":0.25,"close":"2026-11-30","owner":"Anselm Voigt","reason":""},{"client":"Pellworth Retail","name":"Store-of-the-future study","stage":"On hold","amount":58,"prob":0.15,"close":"2026-09-15","owner":"Mira Okonkwo","reason":""},{"client":"Quillon Software","name":"Product strategy sprint","stage":"Proposal sent","amount":46,"prob":0.5,"close":"2026-10-09","owner":"Mira Okonkwo","reason":""},{"client":"Kestrel Airlines","name":"Crew app discovery","stage":"Qualified","amount":72,"prob":0.25,"close":"2026-12-18","owner":"Livia Brandt","reason":""},{"client":"Marlow Telecom","name":"Churn-reduction programme","stage":"Negotiation","amount":122,"prob":0.6,"close":"2026-11-12","owner":"Anselm Voigt","reason":""},{"client":"Rhodes Mutual","name":"Claims chatbot UX","stage":"Proposal sent","amount":88,"prob":0.5,"close":"2026-09-26","owner":"Livia Brandt","reason":""},{"client":"Sable & Finch","name":"Packaging system","stage":"Verbal yes","amount":54,"prob":0.9,"close":"2026-10-19","owner":"Mira Okonkwo","reason":""},{"client":"Brightwell Insurance","name":"Policy portal discovery","stage":"Won","amount":96,"prob":1,"close":"2026-02-12","owner":"Livia Brandt","reason":""},{"client":"Fjord & Co Retail","name":"Checkout optimisation","stage":"Won","amount":74,"prob":1,"close":"2026-03-20","owner":"Anselm Voigt","reason":""},{"client":"Juniper Pharma","name":"Patient-site content","stage":"Won","amount":61,"prob":1,"close":"2026-05-08","owner":"Livia Brandt","reason":""},{"client":"Delmar Foods","name":"Seasonal packaging","stage":"Won","amount":49,"prob":1,"close":"2026-06-24","owner":"Mira Okonkwo","reason":""},{"client":"Marlow Telecom","name":"Retention analytics sprint","stage":"Won","amount":57,"prob":1,"close":"2026-07-03","owner":"Anselm Voigt","reason":""},{"client":"Tarn Energy","name":"Tariff comparison tool","stage":"Lost","amount":133,"prob":0,"close":"2026-02-26","owner":"Livia Brandt","reason":"Price"},{"client":"Umber Bank","name":"Mobile banking refresh","stage":"Lost","amount":240,"prob":0,"close":"2026-04-14","owner":"Anselm Voigt","reason":"Went in-house"},{"client":"Vale Hotels","name":"Booking flow redesign","stage":"Lost","amount":92,"prob":0,"close":"2026-05-29","owner":"Livia Brandt","reason":"Price"},{"client":"Westmere Retail","name":"Marketplace concept","stage":"Lost","amount":67,"prob":0,"close":"2026-06-18","owner":"Mira Okonkwo","reason":"Timing"},{"client":"Xander Pharma","name":"Digital sales aid","stage":"Lost","amount":105,"prob":0,"close":"2026-08-07","owner":"Anselm Voigt","reason":"Competitor"},{"client":"Yarrow Logistics","name":"Tracking portal","stage":"Lost","amount":148,"prob":0,"close":"2026-08-27","owner":"Livia Brandt","reason":"Price"}],"bridge":{"start":40,"floor":-400,"buffer":100,"months":["Oct 26","Nov 26","Dec 26","Jan 27","Feb 27","Mar 27","Apr 27"],"inflows":{"issued":[190,105,45,0,0,0,0],"ordered":[160,215,250,270,275,275,270],"offered":[25,45,50,60,65,70,70]},"outflows":[["Payroll (net)",[235,235,352,235,235,235,235],"Net salaries, paid on the 25th; December includes the 13th-month half"],["Social charges & pension",[52,52,52,52,52,52,52],"Employer contributions"],["Rent & utilities",[21,21,21,21,21,21,21],"Studio lease, 2 floors"],["Software & tools",[17,17,17,17,17,17,17],"Licences, cloud, design tooling"],["Freelancers",[22,20,18,15,15,15,15],"External capacity on ordered projects"],["VAT & taxes",[20,0,0,22,0,0,20],"Quarterly VAT settlement"],["Insurance",[6,6,6,6,6,6,6],""],["Other opex",[14,14,14,14,14,14,14],"Travel, marketing, training"],["Interest & bank fees",[3,3,3,3,3,3,3],"Overdraft interest"]],"levers":[{"id":"stake","label":"Minority investment from a strategic partner","amount":200,"month":0,"kind":"one-off","flag":"Signature not yet obtained"},{"id":"capital","label":"Capital top-up from existing owners","amount":150,"month":1,"kind":"one-off","flag":"Signature not yet obtained"},{"id":"refund","label":"Social-fund refund arrives","amount":45,"month":1,"kind":"one-off","flag":""},{"id":"doubtful","label":"Doubtful receivables (90+ days) collected","amount":60,"month":2,"kind":"one-off","flag":"Overdue \u2014 collection letter sent"},{"id":"rht","label":"Deeper short-time work from November","amount":20,"month":1,"kind":"monthly","flag":"Voluntary measure"},{"id":"second","label":"Secondment / white-label from mid-October","amount":28,"month":0,"kind":"monthly","half":true,"flag":"Partner call booked"},{"id":"cut","label":"Mutual 10% salary cut on non-billing staff","amount":12,"month":1,"kind":"monthly","flag":"Voluntary measure"}],"pension":70},"years":{"2023":{"people":17,"months":[{"m":"Jan","revenue":330,"personnel":237,"other":78,"net":15,"cash":287,"equity":293,"receivables":608,"wip":218,"payables":143},{"m":"Feb","revenue":341,"personnel":237,"other":70,"net":34,"cash":333,"equity":327,"receivables":630,"wip":223,"payables":141},{"m":"Mar","revenue":374,"personnel":242,"other":75,"net":57,"cash":361,"equity":384,"receivables":697,"wip":265,"payables":178},{"m":"Apr","revenue":327,"personnel":240,"other":70,"net":17,"cash":368,"equity":401,"receivables":613,"wip":220,"payables":141},{"m":"May","revenue":341,"personnel":240,"other":73,"net":28,"cash":407,"equity":429,"receivables":651,"wip":229,"payables":142},{"m":"Jun","revenue":344,"personnel":242,"other":74,"net":28,"cash":447,"equity":457,"receivables":666,"wip":254,"payables":147},{"m":"Jul","revenue":292,"personnel":239,"other":69,"net":-16,"cash":434,"equity":441,"receivables":580,"wip":208,"payables":145},{"m":"Aug","revenue":259,"personnel":237,"other":66,"net":-44,"cash":378,"equity":397,"receivables":521,"wip":164,"payables":114},{"m":"Sep","revenue":337,"personnel":242,"other":71,"net":24,"cash":376,"equity":421,"receivables":659,"wip":243,"payables":166},{"m":"Oct","revenue":361,"personnel":241,"other":75,"net":45,"cash":432,"equity":466,"receivables":713,"wip":254,"payables":177},{"m":"Nov","revenue":345,"personnel":241,"other":73,"net":31,"cash":472,"equity":497,"receivables":646,"wip":260,"payables":152},{"m":"Dec","revenue":309,"personnel":241,"other":71,"net":-3,"cash":454,"equity":494,"receivables":562,"wip":215,"payables":130}],"net":216},"2024":{"people":21,"months":[{"m":"Jan","revenue":380,"personnel":283,"other":90,"net":7,"cash":391,"equity":485,"receivables":740,"wip":279,"payables":186},{"m":"Feb","revenue":398,"personnel":286,"other":79,"net":33,"cash":438,"equity":518,"receivables":742,"wip":288,"payables":192},{"m":"Mar","revenue":405,"personnel":287,"other":82,"net":36,"cash":450,"equity":554,"receivables":769,"wip":270,"payables":172},{"m":"Apr","revenue":430,"personnel":280,"other":81,"net":69,"cash":511,"equity":623,"receivables":827,"wip":320,"payables":182},{"m":"May","revenue":383,"personnel":283,"other":85,"net":15,"cash":525,"equity":638,"receivables":758,"wip":279,"payables":173},{"m":"Jun","revenue":418,"personnel":287,"other":82,"net":49,"cash":556,"equity":687,"receivables":802,"wip":283,"payables":192},{"m":"Jul","revenue":327,"personnel":285,"other":91,"net":-49,"cash":520,"equity":638,"receivables":615,"wip":241,"payables":144},{"m":"Aug","revenue":330,"personnel":283,"other":92,"net":-45,"cash":478,"equity":593,"receivables":647,"wip":221,"payables":139},{"m":"Sep","revenue":396,"personnel":282,"other":81,"net":33,"cash":511,"equity":626,"receivables":748,"wip":292,"payables":171},{"m":"Oct","revenue":440,"personnel":287,"other":91,"net":62,"cash":560,"equity":688,"receivables":809,"wip":306,"payables":192},{"m":"Nov","revenue":433,"personnel":280,"other":77,"net":76,"cash":626,"equity":764,"receivables":839,"wip":285,"payables":210},{"m":"Dec","revenue":379,"personnel":285,"other":78,"net":16,"cash":651,"equity":780,"receivables":739,"wip":267,"payables":173}],"net":302},"2025":{"people":25,"months":[{"m":"Jan","revenue":413,"personnel":329,"other":102,"net":-18,"cash":427,"equity":600,"receivables":765,"wip":302,"payables":177},{"m":"Feb","revenue":454,"personnel":335,"other":92,"net":27,"cash":447,"equity":627,"receivables":866,"wip":315,"payables":204},{"m":"Mar","revenue":496,"personnel":337,"other":101,"net":58,"cash":500,"equity":685,"receivables":941,"wip":330,"payables":233},{"m":"Apr","revenue":443,"personnel":333,"other":98,"net":12,"cash":500,"equity":697,"receivables":815,"wip":306,"payables":209},{"m":"May","revenue":470,"personnel":336,"other":93,"net":41,"cash":543,"equity":738,"receivables":890,"wip":328,"payables":203},{"m":"Jun","revenue":470,"personnel":334,"other":93,"net":43,"cash":588,"equity":781,"receivables":884,"wip":312,"payables":200},{"m":"Jul","revenue":367,"personnel":336,"other":99,"net":-68,"cash":506,"equity":713,"receivables":708,"wip":272,"payables":173},{"m":"Aug","revenue":381,"personnel":330,"other":91,"net":-40,"cash":456,"equity":673,"receivables":703,"wip":285,"payables":168},{"m":"Sep","revenue":454,"personnel":332,"other":101,"net":21,"cash":458,"equity":694,"receivables":867,"wip":323,"payables":206},{"m":"Oct","revenue":474,"personnel":333,"other":100,"net":41,"cash":493,"equity":735,"receivables":889,"wip":332,"payables":212},{"m":"Nov","revenue":472,"personnel":329,"other":92,"net":51,"cash":548,"equity":786,"receivables":894,"wip":325,"payables":227},{"m":"Dec","revenue":419,"personnel":338,"other":107,"net":-26,"cash":505,"equity":760,"receivables":811,"wip":290,"payables":198}],"net":142},"2026":{"people":24,"months":[{"m":"Jan","revenue":448,"personnel":331,"other":88,"net":29,"cash":520,"equity":789,"receivables":742,"wip":286,"payables":171},{"m":"Feb","revenue":462,"personnel":331,"other":91,"net":40,"cash":590,"equity":829,"receivables":760,"wip":301,"payables":183},{"m":"Mar","revenue":471,"personnel":333,"other":94,"net":44,"cash":640,"equity":873,"receivables":781,"wip":322,"payables":190},{"m":"Apr","revenue":430,"personnel":334,"other":90,"net":6,"cash":540,"equity":879,"receivables":735,"wip":318,"payables":176},{"m":"May","revenue":410,"personnel":334,"other":93,"net":-17,"cash":440,"equity":862,"receivables":702,"wip":296,"payables":168},{"m":"Jun","revenue":395,"personnel":336,"other":96,"net":-37,"cash":330,"equity":825,"receivables":688,"wip":281,"payables":172},{"m":"Jul","revenue":360,"personnel":336,"other":87,"net":-63,"cash":210,"equity":762,"receivables":664,"wip":262,"payables":181},{"m":"Aug","revenue":372,"personnel":335,"other":92,"net":-55,"cash":110,"equity":707,"receivables":651,"wip":249,"payables":190},{"m":"Sep","revenue":385,"personnel":335,"other":95,"net":-45,"cash":40,"equity":662,"receivables":640,"wip":241,"payables":202}]}},"histProj":{"2023":{"count":31,"coverage":0.62,"categories":{"Product development":982,"Brand":687,"Consultancy":589,"Other":196}},"2024":{"count":38,"coverage":0.68,"categories":{"Product development":1380,"Brand":802,"Consultancy":770,"Other":257}},"2025":{"count":44,"coverage":0.71,"categories":{"Product development":1697,"Brand":867,"Consultancy":905,"Other":302}},"2026":{"count":33,"coverage":0.76,"categories":{"Product development":1326,"Brand":487,"Consultancy":704,"Other":189}}},"clientsHist":[{"client":"Alpenglow Mobility","sector":"Mobility","2023":445,"2024":427,"2025":686,"2026":443},{"client":"Halden Bank","sector":"Finance","2023":396,"2024":358,"2025":418,"2026":300},{"client":"Brightwell Insurance","sector":"Insurance","2023":405,"2024":510,"2025":507,"2026":313},{"client":"Everline Energy","sector":"Energy","2023":208,"2024":351,"2025":363,"2026":381},{"client":"Corvid Logistics","sector":"Logistics","2023":282,"2024":288,"2025":420,"2026":142},{"client":"Fjord & Co Retail","sector":"Retail","2023":219,"2024":245,"2025":308,"2026":191},{"client":"Delmar Foods","sector":"Consumer goods","2023":168,"2024":258,"2025":243,"2026":282},{"client":"Ibis Hotels","sector":"Hospitality","2023":128,"2024":165,"2025":184,"2026":26},{"client":"Greenbridge Health","sector":"Healthcare","2023":130,"2024":126,"2025":209,"2026":180},{"client":"Juniper Pharma","sector":"Pharma","2023":111,"2024":106,"2025":112,"2026":160},{"client":"Kestrel Airlines","sector":"Aviation","2023":0,"2024":0,"2025":0,"2026":31},{"client":"Lindqvist Furniture","sector":"Retail","2023":68,"2024":122,"2025":143,"2026":85},{"client":"Marlow Telecom","sector":"Telecom","2023":0,"2024":0,"2025":0,"2026":10}],"eqStart":760,"clients":{"Alpenglow Mobility":"Mobility","Brightwell Insurance":"Insurance","Corvid Logistics":"Logistics","Delmar Foods":"Consumer goods","Everline Energy":"Energy","Fjord & Co Retail":"Retail","Greenbridge Health":"Healthcare","Halden Bank":"Finance","Ibis Hotels":"Hospitality","Juniper Pharma":"Pharma","Kestrel Airlines":"Aviation","Lindqvist Furniture":"Retail","Marlow Telecom":"Telecom"},"util_by_month":null};
+
+/* ============================== helpers ============================== */
+const sum=(a,f=x=>x)=>a.reduce((s,x)=>s+f(x),0);
+const fmtN=n=>Math.round(n).toLocaleString('en-GB');
+const sg=(n)=>n<0?'−':'';
+const K=n=>sg(n)+'€'+fmtN(Math.abs(n))+'k';                 // value is in k€
+const E=n=>sg(n)+'€'+fmtN(Math.abs(n));                       // value is in €
+const EC=n=>{const a=Math.abs(n);return sg(n)+'€'+(a>=1e6?(a/1e6).toFixed(2)+'M':a>=1e3?Math.round(a/1e3)+'k':Math.round(a))}; // € compact
+const KC=n=>EC(n*1000);
+const P=(n,d=0)=>n==null||isNaN(n)?'—':(n*1).toFixed(d)+'%';
+const cls=n=>n<0?'neg':n>0?'pos':'';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const COL={teal:'#0f766e',slate:'#94a3b8',orange:'#c2410c',red:'#b42318',amber:'#b45309',violet:'#6d28d9',blue:'#2563eb',ink:'#0b3d3a',light:'#99d6cf'};
+const IC={
+ grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>',
+ wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-4"/><path d="M21 9H5"/><circle cx="17" cy="14" r="1"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6 6 0 0 0-3-5"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+ hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>',
+ bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
+ scale:'<path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+ down:'<path d="M3 7l6 6 4-4 8 8M21 17v-6M21 17h-6"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ gauge:'<path d="M4 17a9 9 0 1 1 16 0M12 13l4-5"/>',
+ pig:'<path d="M5 11a7 7 0 0 1 13-2l3 1v4l-2 1-1 4h-3l-1-2h-4l-1 2H6l-1-4a4 4 0 0 1 0-4z"/><circle cx="16" cy="11" r=".6"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>',
+ funnel:'<path d="M3 4h18l-7 9v6l-4 2v-8z"/>',
+ flame:'<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-8-1.5 1.5-2 3-2 3 0-4-2-7-5-9 0 5-4 7-4 12 0 5 3 9 7 9z"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+};
+const ic=(n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||''}</svg>`;
+
+/* ---- tooltip ---- */
+const tip=document.getElementById('tip');
+document.addEventListener('mousemove',e=>{
+  const t=e.target.closest&&e.target.closest('[data-tip]');
+  if(!t){tip.style.display='none';return}
+  tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';
+  const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;
+  if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+});
+
+const tipAttr=h=>String(h).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* ---- generic xy chart (SVG string) ---- */
+function niceScale(min,max,n=5){
+  if(min>0)min=0;if(max<0)max=0;if(max===min)max=min+1;
+  const span=max-min,s0=span/n,mag=Math.pow(10,Math.floor(Math.log10(s0))),nm=s0/mag;
+  const step=(nm<=1?1:nm<=2?2:nm<=2.5?2.5:nm<=5?5:10)*mag;
+  const lo=Math.floor(min/step+1e-9)*step,hi=Math.ceil(max/step-1e-9)*step,t=[];
+  for(let v=lo;v<=hi+1e-9;v+=step)t.push(+v.toFixed(6));
+  return{lo,hi,ticks:t};
+}
+let GID=0;
+function curve(pts){
+  const n=pts.length;if(n===1)return`M${pts[0][0]} ${pts[0][1]}`;if(n===2)return`M${pts[0][0]} ${pts[0][1]}L${pts[1][0]} ${pts[1][1]}`;
+  const dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0];m[i]=(pts[i+1][1]-pts[i][1])/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],s=a*a+b*b;if(s>9){const k=3/Math.sqrt(s);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${(pts[i][0]+h).toFixed(1)} ${(pts[i][1]+t[i]*h).toFixed(1)} ${(pts[i+1][0]-h).toFixed(1)} ${(pts[i+1][1]-t[i+1]*h).toFixed(1)} ${pts[i+1][0].toFixed(1)} ${pts[i+1][1].toFixed(1)}`}
+  return d;
+}
+function xy(o){
+  const labels=o.labels,n=labels.length,W=o.w||720,H=o.h||260,fmt=o.fmt||fmtN,tf=o.tickFmt||fmt,id='g'+(++GID);
+  const pad={l:o.padL||56,r:16,t:16,b:30},iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const S=o.series,bars=S.filter(s=>s.type==='bar'),stk=bars.filter(s=>s.stack),grp=bars.filter(s=>!s.stack),lines=S.filter(s=>s.type==='line');
+  let mn=0,mx=0;
+  for(let i=0;i<n;i++){let pos=0,neg=0;stk.forEach(s=>{const v=s.values[i]||0;v>=0?pos+=v:neg+=v});mx=Math.max(mx,pos);mn=Math.min(mn,neg)}
+  S.filter(s=>!(s.type==='bar'&&s.stack)).forEach(s=>s.values.forEach(v=>{if(v!=null){mx=Math.max(mx,v);mn=Math.min(mn,v)}}));
+  (o.hlines||[]).forEach(l=>{mx=Math.max(mx,l.y);mn=Math.min(mn,l.y)});
+  if(o.yMin!=null)mn=Math.min(mn,o.yMin);if(o.yMax!=null)mx=Math.max(mx,o.yMax);
+  const sc=niceScale(mn,mx,o.ticks||4),Y=v=>pad.t+ih*(1-(v-sc.lo)/(sc.hi-sc.lo)),band=iw/n,X=i=>pad.l+band*(i+.5);
+  const col=s=>typeof s.color==='function'?COL.teal:s.color;
+  let defs='',g='';
+  lines.filter(s=>s.area).forEach((s,j)=>{defs+=`<linearGradient id="${id}a${j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".20"/><stop offset="1" stop-color="${s.color}" stop-opacity=".03"/></linearGradient>`});
+  if(o.zoneBelow!=null){const y0=Y(o.zoneBelow);g+=`<rect x="${pad.l}" y="${y0}" width="${iw}" height="${Math.max(0,pad.t+ih-y0)}" fill="#b42318" opacity=".05"/>`}
+  if(o.shade){const x0=X(o.shade.from);g+=`<rect x="${x0}" y="${pad.t}" width="${W-pad.r-x0}" height="${ih}" fill="#0b3d3a" opacity=".035" rx="6"/><line x1="${x0}" x2="${x0}" y1="${pad.t}" y2="${pad.t+ih}" stroke="#9aa8b2" stroke-dasharray="2 4"/><text x="${x0+8}" y="${pad.t+12}" style="font-weight:600;fill:#5c6b76;letter-spacing:.06em">${o.shade.label}</text>`}
+  sc.ticks.forEach(t=>{g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t===0?'#b8c4cc':'#edf1f3'}"/><text x="${pad.l-10}" y="${Y(t)+4}" text-anchor="end">${tf(t)}</text>`});
+  const every=n>16?Math.ceil(n/12):1;
+  labels.forEach((l,i)=>{if(i%every===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${l}</text>`});
+  const zero=Y(0),bw=Math.min(40,band*.62);
+  const rbar=(x,y,w,h,c)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,w).toFixed(1)}" height="${Math.max(.5,h).toFixed(1)}" fill="${c}" rx="${Math.min(4,w/4)}"/>`;
+  for(let i=0;i<n;i++){
+    let pos=0,neg=0;
+    stk.forEach(s=>{const v=s.values[i]||0;if(!v)return;const c=typeof s.color==='function'?s.color(v,i):s.color;
+      let y0,y1;if(v>=0){y0=Y(pos);pos+=v;y1=Y(pos)}else{y0=Y(neg);neg+=v;y1=Y(neg)}
+      g+=rbar(X(i)-bw/2,Math.min(y0,y1),bw,Math.abs(y1-y0),c)});
+    const gw=bw/Math.max(1,grp.length);
+    grp.forEach((s,j)=>{const v=s.values[i];if(v==null)return;const c=typeof s.color==='function'?s.color(v,i):s.color;
+      const y=Y(v);g+=rbar(X(i)-bw/2+j*gw+.5,Math.min(y,zero),gw-2,Math.abs(zero-y),c)});
+  }
+  (o.hlines||[]).forEach(l=>{const c=l.color||COL.red,y=Y(l.y),below=l.pos==='below';
+    g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="${c}" stroke-dasharray="4 4" stroke-width="1.2" opacity=".8"/><text x="${pad.l+8}" y="${below?y+14:y-6}" class="hl${below?' nb':''}" style="fill:${c}">${l.label}</text>`});
+  lines.forEach((s,j)=>{
+    const segs=[];let cur=[];s.values.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([X(i),Y(v)])});if(cur.length)segs.push(cur);
+    segs.forEach(p=>{const d=curve(p);
+      if(s.area){const ai=lines.filter(x=>x.area).indexOf(s);const by=Y(o.areaBase!=null?o.areaBase:Math.max(sc.lo,0));g+=`<path d="${d} L${p[p.length-1][0]} ${by} L${p[0][0]} ${by}Z" fill="url(#${id}a${ai})"/>`}
+      g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dash?2:2.6}" ${s.dash?'stroke-dasharray="1 6"':''} stroke-linejoin="round" stroke-linecap="round"/>`});
+    const li=s.values.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop();
+    if(li!=null&&!s.noDots)g+=`<circle cx="${X(li)}" cy="${Y(s.values[li])}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/>`;
+  });
+  for(let i=0;i<n;i++){
+    let t=`<b>${labels[i]}</b>`;S.forEach(s=>{const v=s.values[i];if(v!=null)t+=`<br><span style="color:${col(s)==='#0b3d3a'?'#9fded6':col(s)}">●</span> ${s.name||''}${s.name?': ':''}${fmt(v)}`});
+    let dots='';lines.forEach(s=>{const v=s.values[i];if(v!=null)dots+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="#fff" stroke="${s.color}" stroke-width="2.2"/>`});
+    g+=`<g class="hv"><line class="gd" x1="${X(i)}" x2="${X(i)}" y1="${pad.t}" y2="${pad.t+ih}" stroke="#9aa8b2" stroke-width="1"/><g class="gd">${dots}</g><rect x="${pad.l+band*i}" y="${pad.t}" width="${band}" height="${ih}" fill="transparent" data-tip="${tipAttr(t)}"/></g>`;
+  }
+  const leg=o.legend===false?'':`<div class="legend">${S.filter(s=>s.name).map(s=>`<span>${s.type==='line'?`<i class="ln" style="background:${s.dash?'transparent':s.color};border-top:2px ${s.dash?'dotted':'solid'} ${s.color}"></i>`:`<i style="background:${col(s)}"></i>`}${s.name}</span>`).join('')}</div>`;
+  return leg+`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'chart')}"><defs>${defs}</defs>${g}</svg>`;
+}
+
+function hb(rows,o={}){ // horizontal bars: rows [{label,val,color,note,segs}]
+  const mx=o.max||Math.max(...rows.map(r=>Math.abs(r.val)),1);
+  return rows.map(r=>`<div class="hb"><div class="t" title="${esc(r.label)}">${r.label}</div><div class="bar" ${r.tip?`data-tip="${tipAttr(r.tip)}"`:''}>${r.segs?r.segs.map(s=>`<i style="width:${Math.abs(s.v)/mx*100}%;background:${s.c}"></i>`).join(''):`<i style="width:${Math.abs(r.val)/mx*100}%;background:${r.color||(r.val<0?COL.red:COL.teal)}"></i>`}</div><div class="n ${r.cls||''}">${(o.fmt||fmtN)(r.val)}</div></div>`).join('');
+}
+
+/* ---- sortable / expandable tables ---- */
+const TB={};const SORT={};const OPEN={};
+function table(id,cfg){TB[id]=cfg;return`<div class="scroll" id="tb-${id}">${tableHtml(id)}</div>`}
+function tableHtml(id){
+  const c=TB[id],st=SORT[id]||c.sort||{};let rows=c.rows.slice();
+  if(st.k){const col=c.cols.find(x=>x.k===st.k);const f=col&&col.val||(r=>r[st.k]);rows.sort((a,b)=>{const x=f(a),y=f(b);return(typeof x==='string'?x.localeCompare(y):x-y)*(st.d||1)})}
+  const th=c.cols.map(x=>`<th class="${x.sort===false?'':'sort'} ${x.r?'r':''}" ${x.sort===false?'':`data-act="sort" data-t="${id}" data-k="${x.k}"`}>${x.label}${st.k===x.k?(st.d>0?' ▲':' ▼'):''}</th>`).join('');
+  let body='';
+  rows.forEach((r,i)=>{
+    const key=c.key?c.key(r):i,op=(OPEN[id]||{})[key];
+    body+=`<tr class="${c.detail?'row':''} ${op?'open':''}" ${c.detail?`data-act="toggle" data-t="${id}" data-key="${key}"`:''}>${c.cols.map((x,j)=>`<td class="${x.r?'r':''} ${x.nw?'nw':''}">${j===0&&c.detail?'<span class="chev">▸</span>':''}${x.fmt?x.fmt(r):r[x.k]}</td>`).join('')}</tr>`;
+    if(c.detail&&op)body+=`<tr class="detail"><td colspan="${c.cols.length}">${c.detail(r)}</td></tr>`;
+  });
+  if(c.total)body+=`<tr class="tot">${c.cols.map((x,j)=>`<td class="${x.r?'r':''}">${c.total[x.k]!=null?c.total[x.k]:(j===0?'Total':'')}</td>`).join('')}</tr>`;
+  return`<table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table>`;
+}
+const refreshTable=id=>{const el=document.getElementById('tb-'+id);if(el)el.innerHTML=tableHtml(id)};
+
+/* ---- layout helpers ---- */
+const sec=(id,icon,title,desc,body)=>`<section class="sec fade" id="${id}"><div class="sechead"><span class="ico">${ic(icon)}</span><div><h2>${title}</h2>${desc?`<p>${desc}</p>`:''}</div></div>${whyBox(id)}${body}</section>`;
+const panel=(title,desc,body,extra='')=>`<div class="panel ${extra}">${title?`<h3>${title}</h3>`:''}${desc?`<div class="d">${desc}</div>`:''}${body}</div>`;
+const tile=(label,value,hint,o={})=>`<div class="tile ${o.tone||''} ${o.go?'click':''}" ${o.go?`data-act="go" data-r="${o.go}"`:''}><div class="l"><span>${label}</span>${o.icon?ic(o.icon):''}</div><div class="v">${value}</div><div class="h">${hint||''}</div></div>`;
+const secnav=links=>`<div class="secnav">${links.map(l=>`<button data-act="scroll" data-id="${l[0]}">${l[1]}</button>`).join('')}</div>`;
+const pill=(t,c)=>`<span class="pill ${c}">${t}</span>`;
+const sw=(id,key,checked,label,amount,sub)=>`<label class="sw"><input type="checkbox" data-act="${id}" data-key="${key}" ${checked?'checked':''}><span>${label}${sub?`<small>${sub}</small>`:''}</span><span class="a">${amount||''}</span></label>`;
+
+/* ============================== derived analytics ============================== */
+const PL=D.pnl,BAL=D.balance,PPL=D.people,PRJ=D.projects,DEALS=D.deals,FLOOR=D.company.floor,BUF=D.company.buffer;
+const TODAY='2026-10-17';
+const A={};
+A.ytdRev=sum(PL,p=>p.revenue);A.ytdNet=sum(PL,p=>p.net);A.months=PL.length;A.lossMonths=PL.filter(p=>p.net<0).length;
+A.avgRev3=sum(PL.slice(-3),p=>p.revenue)/3;A.avgCost3=sum(PL.slice(-3),p=>p.personnel+p.other)/3;A.gap=A.avgCost3-A.avgRev3;
+A.cash=BAL[BAL.length-1].cash;A.headroom=A.cash-FLOOR;A.equity=BAL[BAL.length-1].equity;
+A.eqMonths=A.equity/(-sum(PL.slice(-3),p=>p.net)/3);
+A.billH=sum(PPL,p=>p.billH);A.perfH=sum(PPL,p=>p.perfH);A.goalH=sum(PPL,p=>p.goalH);A.billPct=A.billH/A.perfH*100;
+const isOpen=d=>d.stage!=='Won'&&d.stage!=='Lost';
+A.open=DEALS.filter(isOpen);A.won=DEALS.filter(d=>d.stage==='Won');A.lost=DEALS.filter(d=>d.stage==='Lost');
+A.pipe=sum(A.open,d=>d.amount);A.pipeW=sum(A.open,d=>d.amount*d.prob);
+A.stale=A.open.filter(d=>d.close<TODAY);A.staleAmt=sum(A.stale,d=>d.amount);
+A.winVal=sum(A.won,d=>d.amount)/(sum(A.won,d=>d.amount)+sum(A.lost,d=>d.amount))*100;
+A.winCnt=A.won.length/(A.won.length+A.lost.length)*100;
+A.projRev=sum(PRJ,p=>p.revenue);A.projCost=sum(PRJ,p=>p.cost);A.projHours=sum(PRJ,p=>p.hours);
+A.plRev8=sum(PL.slice(0,8),p=>p.revenue);A.coverage=A.projRev/A.plRev8;
+A.payroll=sum(PPL,p=>p.loaded);                              // € per month, loaded
+A.fullPerHour=(A.payroll*8*A.coverage)/A.projHours;           // € per tracked hour, full staff cost allocation
+PRJ.forEach(p=>{p.full=p.hours*A.fullPerHour/1000;p.fullMargin=p.revenue-p.full;p.dm=p.revenue-p.cost;p.ehr=p.revenue*1000/p.hours;p.unbilled=p.rateCard-p.revenue;p.captured=p.revenue/p.rateCard});
+PPL.forEach(p=>{p.cost8=p.loaded*8;p.contrib=p.turnover-p.cost8;p.billPct=p.billH/p.perfH*100;p.nonBill=p.perfH-p.billH;p.vsGoal=p.goalTurnover?p.turnover/p.goalTurnover*100:null;p.hourly=p.loaded/(160*p.pensum)});
+const personById=id=>PPL.find(p=>p.id===id);
+
+/* ---- cash bridge model ---- */
+const BR=D.bridge;
+function bridgeCalc(o){
+  const n=BR.months.length,out=Array(n).fill(0);
+  BR.outflows.forEach(r=>r[1].forEach((v,i)=>out[i]+=v));
+  const pay=BR.outflows[0][1].map((v,i)=>v+BR.outflows[1][1][i]+BR.outflows[2][1][i]);
+  const inA=BR.inflows.issued.map((v,i)=>v+BR.inflows.ordered[i]),inB=inA.map((v,i)=>v+BR.inflows.offered[i]);
+  const lev=Array(n).fill(0),levRows=[];
+  (o.levers||[]).forEach(id=>{const L=BR.levers.find(x=>x.id===id);if(!L)return;const row=Array(n).fill(0);
+    if(L.kind==='one-off')row[L.month]=L.amount;else for(let i=L.month;i<n;i++)row[i]=L.amount*(i===L.month&&L.half?.5:1);
+    row.forEach((v,i)=>lev[i]+=v);levRows.push({L,row})});
+  const sc=o.scen||Array(n).fill(0);const pen=o.pension?BR.pension:0;
+  const pensionRow=Array(n).fill(0);if(pen)pensionRow[0]=-pen;
+  function path(inflow,withLev){let b=BR.start,mn=1e9,out_=[],pd=[];
+    for(let i=0;i<n;i++){const l=withLev?lev[i]+sc[i]+pensionRow[i]:0;
+      const pdb=b+0.4*inflow[i]-pay[i]*1+(withLev?Math.min(0,pensionRow[i]):0);pd.push(pdb);
+      b=b+inflow[i]-out[i]+l;out_.push(b);mn=Math.min(mn,b,pdb)}
+    return{bal:out_,pd,min:mn,inj:Math.max(0,FLOOR+BUF-mn)}}
+  return{n,out,pay,inA,inB,lev,levRows,sc,A:path(inA,false),B:path(inB,false),C:path(inB,true),pensionRow};
+}
+/* ---- team scenarios (3 side by side) ---- */
+const SM=['Oct 26','Nov 26','Dec 26','Jan 27','Feb 27','Mar 27','Apr 27','May 27','Jun 27','Jul 27','Aug 27','Sep 27','Oct 27','Nov 27','Dec 27']; // abs month 9..23
+const SM0=9;
+const NOTICE_OPTS=[['2026-10-31','31 Oct 2026'],['2026-11-30','30 Nov 2026'],['2026-12-31','31 Dec 2026'],['2027-01-31','31 Jan 2027']];
+const mIdx=iso=>(+iso.slice(0,4)-2026)*12+(+iso.slice(5,7)-1);
+const absLabel=i=>MON[i%12]+' '+(2026+Math.floor(i/12));
+const idOf=n=>PPL.find(p=>p.name===n).id;
+const idsWhere=f=>PPL.filter(f).map(p=>p.id);
+const S={
+  cash:{coll:100,offers:100,extra:0,fac:false,pension:false,oneoffs:false},
+  bridge:{levers:new Set(['refund','rht']),scen:'off',pension:false},
+  sc:{active:'A',lost:50,lag:2,holidayTaken:false,sev:1,q:'',team:'all',list:[
+    {id:'A',name:'Bench juniors',ids:new Set(idsWhere(p=>p.group===3)),notice:'2026-10-31',over:{}},
+    {id:'B',name:'Wider restructuring',ids:new Set(idsWhere(p=>p.group>=2)),notice:'2026-10-31',over:{}},
+    {id:'C',name:'Cut two senior billers',ids:new Set([idOf('Daniel Rosen'),idOf('Viktor Sokolov')]),notice:'2026-10-31',over:{}},
+  ]},
+  gapSel:new Set(['rate','cap','bill']),
+  actionDone:new Set(),
+};
+const scById=id=>S.sc.list.find(s=>s.id===id);
+const scActive=()=>scById(S.sc.active);
+function personEffect(p,sc){
+  const set=S.sc,L=SM.length,z=()=>Array(L).fill(0);
+  const n=sc.over[p.id]!=null?sc.over[p.id]:p.notice,nm=mIdx(sc.notice),exit=nm+n;
+  const payroll=z(),payout=z(),comp=z(),revenue=z();
+  const loaded=p.loaded/1000,rhtComp=p.rht/100*p.gross*0.8/1000;
+  const bringsMo=p.turnover/8/1000*(1+D.company.vat);          // gross cash they bring per month
+  const lostRev=bringsMo*set.lost/100;
+  const payAmt=((set.holidayTaken?0:p.holiday*p.hourly)+set.sev*p.loaded)/1000;
+  for(let i=0;i<L;i++){const a=SM0+i;
+    if(a<=nm)continue;
+    if(a<=exit){comp[i]-=rhtComp;if(a===exit)payout[i]-=payAmt}
+    else{payroll[i]+=loaded;comp[i]-=rhtComp;const r=i+set.lag;if(r<L)revenue[r]-=lostRev}
+  }
+  if(exit<SM0)payout[0]-=payAmt;
+  const monthly=payroll.map((v,i)=>v+payout[i]+comp[i]+revenue[i]);let c=0;const cum=monthly.map(v=>c+=v);
+  const be=cum.findIndex((v,i)=>v>0&&SM0+i>exit);
+  return{p,n,exit,exitLabel:absLabel(exit),parts:{payroll,payout,comp,revenue},monthly,cum,loaded,rhtComp,bringsMo,lostRev,keep:loaded-rhtComp,steady:loaded-rhtComp-lostRev,payAmt,breakEven:be};
+}
+function scenarioResult(sc){
+  const rows=[...sc.ids].map(id=>personEffect(personById(id),sc)),L=SM.length;
+  const add=f=>SM.map((_,i)=>sum(rows,r=>f(r)[i]));
+  const parts={payroll:add(r=>r.parts.payroll),payout:add(r=>r.parts.payout),comp:add(r=>r.parts.comp),revenue:add(r=>r.parts.revenue)};
+  const monthly=add(r=>r.monthly);let c=0;const cum=monthly.map(v=>c+=v);
+  const firstExit=rows.length?Math.min(...rows.map(r=>r.exit)):null,lastExit=rows.length?Math.max(...rows.map(r=>r.exit)):null;
+  const be=rows.length?cum.findIndex((v,i)=>v>0&&SM0+i>firstExit):-1;
+  const first=monthly.findIndex(v=>v>0.5);
+  return{sc,rows,parts,monthly,cum,count:rows.length,loaded:sum(rows,r=>r.loaded),brings:sum(rows,r=>r.bringsMo),lost:sum(rows,r=>r.lostRev),
+    steady:sum(rows,r=>r.steady),payouts:sum(rows,r=>r.payAmt),first,breakEven:be,lastExit,cumApr:cum[6]||0,cumDec:cum[L-1]||0};
+}
+function scenArr(key){if(!key||key==='off')return null;const sc=scById(key);if(!sc||!sc.ids.size)return null;return scenarioResult(sc).monthly.slice(0,BR.months.length)}
+const sgK=v=>Math.abs(v)<0.5?'–':(v>0?'+':'−')+'€'+fmtN(Math.abs(v))+'k';
+
+/* ============================== PAGES ============================== */
+const PAGES={};
+const meta=(a,b)=>`<p class="m">${a}</p><p class="v">${b}</p>`;
+
+/* ---------------- OVERVIEW ---------------- */
+PAGES.overview=()=>{
+  const last=PL[PL.length-1];
+  const tiles=`<div class="grid g4">
+   ${tile('Headroom to overdraft floor',K(A.headroom),`Bank ${K(A.cash)} vs floor ${K(FLOOR)} (30 Sep)`,{tone:A.headroom<250?'warning':'positive',icon:'bank',go:'cash'})}
+   ${tile('Shareholders’ equity',KC(A.equity),`From ${K(D.eqStart)} in Jan · ≈${A.eqMonths.toFixed(1)} months of current losses covered`,{tone:'warning',icon:'scale',go:'overview#bs'})}
+   ${tile(`Revenue YTD (${A.months} mo)`,KC(A.ytdRev),`Last 3 months average ${KC(A.avgRev3)} per month`,{icon:'cash',go:'overview#pnl'})}
+   ${tile(`Net result YTD (${A.months} mo)`,KC(A.ytdNet),`${A.lossMonths} of ${A.months} months loss-making`,{tone:'negative',icon:'down',go:'overview#pnl'})}
+   ${tile('Monthly gap to break-even',KC(A.gap),`Avg Jul–Sep: revenue ${KC(A.avgRev3)} vs full cost ${KC(A.avgCost3)}`,{tone:'warning',icon:'target',go:'analysis#anti-crisis'})}
+   ${tile('Billable share of hours',P(A.billPct,1),`${fmtN(A.billH)} of ${fmtN(A.perfH)} h worked Jan–Aug`,{tone:'warning',icon:'gauge',go:'people'})}
+   ${tile('Weighted open pipeline',KC(A.pipeW),`${A.stale.length} open deals past close date (${KC(A.staleAmt)})`,{icon:'pig',go:'projects#pipeline'})}
+   ${tile('Cash plan end of October',K(bridgeCalc({levers:[],scen:null}).B.bal[0]),'30 Sep plan, incl. weighted offers',{icon:'wallet',go:'cash#october'})}
+  </div>`;
+  const cta=`<a class="cta" data-act="go" data-r="analysis"><span style="display:flex;gap:14px;align-items:center"><span style="color:var(--accent);width:22px">${ic('spark')}</span><span><b>Read the analysis &amp; action plan</b><span>Situation, risks, what to do first and where margin leaks</span></span></span><span style="width:22px;color:var(--accent)">${ic('arrow')}</span></a>`;
+  const labels=PL.map(p=>p.m);
+  const pnl=sec('pnl','down','Profit &amp; loss','Monthly actuals 2026, from the management accounts (k€).',`<div class="grid g2">
+    ${panel('Revenue vs expenses','Gross revenue vs total operating spend',xy({labels,series:[{name:'Revenue',type:'bar',color:COL.teal,values:PL.map(p=>p.revenue)},{name:'Total expenses',type:'line',color:COL.orange,values:PL.map(p=>p.personnel+p.other)}],fmt:K,aria:'Revenue vs expenses'}))}
+    ${panel('Net P&amp;L trend','Month-by-month operating result',xy({labels,series:[{name:'Net result',type:'bar',color:v=>v<0?COL.red:COL.teal,values:PL.map(p=>p.net)}],fmt:K,legend:false,aria:'Net result'}))}
+  </div>
+  <div class="panel" style="margin-top:16px"><h3>Monthly P&amp;L</h3><div class="d">Click a column header to sort · k€</div>${table('pl',{rows:PL.map((p,i)=>({...p,cost:p.personnel+p.other,margin:p.net/p.revenue*100,i})),cols:[
+    {k:'i',label:'Month',val:r=>r.i,fmt:r=>r.m+' 2026'},{k:'revenue',label:'Revenue',r:1,fmt:r=>K(r.revenue)},{k:'personnel',label:'Personnel',r:1,fmt:r=>K(r.personnel)},{k:'other',label:'Other opex',r:1,fmt:r=>K(r.other)},{k:'cost',label:'Total cost',r:1,fmt:r=>K(r.cost)},{k:'net',label:'Net result',r:1,fmt:r=>`<span class="${cls(r.net)}">${K(r.net)}</span>`},{k:'margin',label:'Margin',r:1,fmt:r=>`<span class="${cls(r.margin)}">${P(r.margin,1)}</span>`}],
+    total:{revenue:K(A.ytdRev),personnel:K(sum(PL,p=>p.personnel)),other:K(sum(PL,p=>p.other)),cost:K(sum(PL,p=>p.personnel+p.other)),net:`<span class="neg">${K(A.ytdNet)}</span>`,margin:`<span class="neg">${P(A.ytdNet/A.ytdRev*100,1)}</span>`},sort:{k:'i',d:1}})}</div>`);
+  const bs=sec('bs','scale','Equity &amp; working capital','Month-end balance sheet. Equity below €150k is the amber zone the owners watch.',`<div class="grid g2">
+    ${panel('Shareholders’ equity','Falls by the monthly loss; ≈'+A.eqMonths.toFixed(1)+' months left at the Jul–Sep pace',xy({labels,series:[{name:'Equity',type:'line',color:COL.ink,values:BAL.map(b=>b.equity)}],hlines:[{y:150,label:'€150k watch line',color:COL.amber}],fmt:K,legend:false}))}
+    ${panel('Working capital','Receivables, unbilled work in progress and payables',xy({labels,series:[{name:'Receivables',type:'line',color:COL.teal,values:BAL.map(b=>b.receivables)},{name:'Unbilled WIP',type:'line',color:COL.violet,values:BAL.map(b=>b.wip)},{name:'Payables',type:'line',color:COL.orange,values:BAL.map(b=>b.payables)}],fmt:K}))}
+  </div>`);
+  return{title:'Overview',sub:'Where the company stands today — result, equity, cash headroom and the monthly P&L. Cash, projects and people each have their own page.',
+    meta:meta('Data as of',`P&amp;L Sep 2026 · cash ${D.company.cashDate} Sep`),html:`<div class="stack">${tiles}${cta}${pnl}${bs}</div>`};
+};
+
+/* ---------------- CASH ---------------- */
+function octCalc(){
+  const c=S.cash,start=BR.start;
+  const issued=BR.inflows.issued[0],ordered=BR.inflows.ordered[0],offered=BR.inflows.offered[0];
+  const coll=(issued+ordered)*c.coll/100,off=offered*c.offers/100;
+  const outflow=BR.outflows.reduce((s,r)=>s+r[1][0],0);
+  const facility=c.fac?100:0,oneoffs=c.oneoffs?200:0,pension=c.pension?BR.pension:0;
+  const cashEnd=start+coll+off-outflow+facility+oneoffs+c.extra-pension;
+  const billable=(ordered*0.9+offered*c.offers/100*0.9)/(1+D.company.vat)*1.9; // k€ net billable proxy
+  const rev=(PL[8].revenue*0.96)*(0.55+0.45*c.coll/100)+(offered*c.offers/100)*0.4;
+  const opRes=rev-(PL[8].personnel+PL[8].other-c.extra);
+  return{coll,off,outflow,facility,oneoffs,pension,cashEnd,head:cashEnd-FLOOR,rev,opRes,start};
+}
+function octOut(){
+  const o=octCalc(),c=S.cash;
+  const base={...c,coll:100,offers:100,extra:0,fac:false,pension:false,oneoffs:false};
+  const run=x=>{const keep=S.cash;S.cash=x;const r=octCalc();S.cash=keep;return r};
+  const b0=run(base);
+  const helps=[['Partner investment closes in October (+€200k)',run({...c,oneoffs:true}).head-o.head,!c.oneoffs],['Shareholder loan drawn (+€100k)',run({...c,fac:true}).head-o.head,!c.fac],['Collections 10 pts above plan',run({...c,coll:Math.min(110,c.coll+10)}).head-o.head,true],['Extra savings of €20k beyond plan',run({...c,extra:c.extra+20}).head-o.head,true],['Deal conversion: all weighted offers realised',run({...c,offers:100}).head-o.head,c.offers<100],['Skip the pension instalment (−€'+BR.pension+'k)',run({...c,pension:false}).head-o.head,c.pension]].filter(x=>x[2]&&x[1]>0.5).sort((a,b)=>b[1]-a[1]);
+  const stepRows=[['Bank balance 30 Sep',o.start],['Collections: issued + ordered work',o.coll],['Offers realised (weighted)',o.off],['Operating outflows',-o.outflow],['Extra savings',c.extra],['Shareholder loan',o.facility],['Partner investment',o.oneoffs],['Pension instalment',-o.pension]];
+  const cases=[['Plan: ordered work only',run({...base,offers:0}).cashEnd],['Plan: incl. weighted offers',b0.cashEnd],['Your assumptions',o.cashEnd]];
+  const html=`<div class="grid g4" style="margin-bottom:16px">
+    ${tile('October billable revenue',KC(o.rev),'Net of VAT, from ordered work + realised offers')}
+    ${tile('October operating result',KC(o.opRes),'Revenue less personnel and other costs',{tone:o.opRes<0?'negative':'positive'})}
+    ${tile('Cash end of October',KC(o.cashEnd),'Bank 30 Sep plus October flows',{tone:o.cashEnd<0?'warning':'positive'})}
+    ${tile('Headroom to floor',KC(o.head),`Floor ${K(FLOOR)}`,{tone:o.head<BUF?'negative':o.head<350?'warning':'positive'})}
+  </div>
+  <div class="grid g2">
+   ${panel('October cash bridge','From the 30 Sep actual balance to your end-October projection (k€)',hb(stepRows.filter(r=>Math.abs(r[1])>0.01).map(r=>({label:r[0],val:r[1],fmt:K})),{fmt:K,max:Math.max(...stepRows.map(r=>Math.abs(r[1])))}))}
+   <div class="stack">
+    ${panel('Scenario comparison','End-October cash in three cases',hb(cases.map((c,i)=>({label:c[0],val:c[1],color:i===2?COL.violet:i===1?COL.teal:COL.slate})),{fmt:K}))}
+    ${panel('What would help October most','Change in end-October headroom from your current assumptions',helps.length?hb(helps.map(h=>({label:h[0],val:h[1],color:COL.teal})),{fmt:v=>'+'+K(v)}):'<p class="note">Everything is already switched on.</p>')}
+   </div></div>`;
+  return html;
+}
+PAGES.cash=()=>{
+  const bs=S.bridge,levers=[...bs.levers];
+  // liquidity
+  const lq=bridgeCalc({levers:[],scen:null});
+  const labels=[...BAL.map(b=>b.m),...BR.months.map(m=>m.slice(0,3))];
+  const act=[...BAL.map(b=>b.cash),...Array(7).fill(null)];
+  const pA=[...Array(8).fill(null),BAL[8].cash,...lq.A.bal],pB=[...Array(8).fill(null),BAL[8].cash,...lq.B.bal];
+  const lab2=[...BAL.map(b=>b.m),...BR.months.map(m=>m.slice(0,3))];
+  const planBill=[430,440,452,446,438,428,402,392,384];
+  const outTot=lq.out[0];
+  const liquidity=sec('liquidity','bank','Liquidity &amp; runway',`Current-account cash vs the €${Math.abs(FLOOR)}k overdraft floor. Bank actual at 30 Sep, then the 30 Sep cash-flow plan. None of the lines includes a partner investment or shareholder loan.`,`
+   <div class="grid g4" style="margin-bottom:16px">
+    ${tile('Bank, 30 Sep',K(A.cash),'Overdraft line unused',{icon:'bank'})}
+    ${tile('Headroom to floor',K(A.headroom),`Floor ${K(FLOOR)}`,{tone:'positive',icon:'target'})}
+    ${tile('Plan vs actual, end September','−€30k','Plan €70k, actual €40k — two invoices slipped into October',{tone:'warning',icon:'down'})}
+    ${tile('End October, 30 Sep plan',K(lq.B.bal[0]),`Ordered only: ${K(lq.A.bal[0])}`,{icon:'cal'})}
+   </div>
+   ${panel('Cash trajectory vs overdraft floor','Actual month-end cash (Jan–Sep), then the 30 Sep plan: ordered work only vs incl. weighted offers',xy({labels:lab2,h:320,ticks:6,shade:{from:8,label:'PLAN'},zoneBelow:FLOOR,areaBase:FLOOR,series:[{name:'Actual',type:'line',color:COL.teal,area:1,values:act},{name:'Plan: incl. weighted offers',type:'line',color:COL.teal,dash:1,values:pB},{name:'Plan: ordered work only',type:'line',color:COL.slate,dash:1,values:pA}],hlines:[{y:FLOOR+BUF,label:'Comfort line (floor + €100k)',color:COL.amber},{y:FLOOR,label:'Overdraft floor '+K(FLOOR),pos:'below'}],fmt:K,aria:'Cash trajectory'}))}
+   <div class="grid g2" style="margin-top:16px">
+    ${panel('Short-term position','Bank 30 Sep · open items · what cash could become',`
+      <div class="kv"><span>Bank balance</span><b>${K(A.cash)}</b></div>
+      <div class="kv"><span>Open receivables (30 Sep)</span><b>${K(BAL[8].receivables)}</b></div>
+      <div class="kv"><span>of which 60+ days overdue</span><b class="warn">${K(118)}</b></div>
+      <div class="kv"><span>Open payables</span><b>${K(-BAL[8].payables)}</b></div>
+      <div class="kv"><span>Unbilled work in progress</span><b>${K(BAL[8].wip)}</b></div>
+      <div class="kv"><span><b>Cash if 85% of receivables collect and payables are settled</b></span><b>${K(Math.round(A.cash+BAL[8].receivables*0.85-BAL[8].payables))}</b></div>`)}
+    ${panel('Monthly cost structure',`Run-rate ${K(outTot)} / month (cash view, October)`,hb(BR.outflows.map((r,i)=>({label:r[0],val:r[1][0],color:[COL.ink,COL.teal,COL.slate,COL.violet,COL.blue,COL.amber,COL.light,COL.orange,COL.red][i]})),{fmt:K}))}
+   </div>
+   <div class="grid g2" style="margin-top:16px">
+    ${panel('Savings measures','From the August plan. The 30 Sep plan counts only part of the savings and none of the one-offs',`<div class="scroll"><table><thead><tr><th>Measure</th><th class="r">€/month</th><th>Status</th></tr></thead><tbody>
+      <tr><td>Hiring freeze &amp; freelancer cut</td><td class="r">${K(18)}</td><td>${pill('Done','ok')}</td></tr>
+      <tr><td>Short-time work (group 2 &amp; 3)</td><td class="r">${K(20)}</td><td>${pill('Partly','wa')}</td></tr>
+      <tr><td>Renegotiate studio lease</td><td class="r">${K(6)}</td><td>${pill('In talks','bl')}</td></tr>
+      <tr><td>Pause software &amp; tool seats</td><td class="r">${K(4)}</td><td>${pill('Done','ok')}</td></tr>
+      <tr><td>Salary cut non-billing staff</td><td class="r">${K(12)}</td><td>${pill('Not agreed','bad')}</td></tr></tbody></table></div>`)}
+    ${panel('Billing: actual vs plan (time-tracking check)','Billable work drives cash about two months later',xy({labels:PL.map(p=>p.m),series:[{name:'Plan',type:'line',color:COL.slate,dash:1,values:planBill},{name:'Billed',type:'bar',color:COL.teal,values:PL.map(p=>p.revenue)}],fmt:K}))}
+   </div>`);
+  const oct=sec('october','cal','October 2026 projection',`Starts from the actual bank balance of 30 Sep (${K(BR.start)}) and the October flows of the 30 Sep cash-flow plan. The plan has no one-off inflows — a partner investment or shareholder loan are levers here. <b>Move the sliders.</b>`,`
+   <div class="panel" style="margin-bottom:16px"><h3>Assumptions</h3><div class="d">Everything below updates immediately</div>
+    <div class="ctl"><label>October collections vs plan</label><input type="range" min="70" max="110" step="1" value="${S.cash.coll}" data-act="cash" data-key="coll"><output id="o-coll">${S.cash.coll}%</output></div>
+    <div class="ctl"><label>Offers realised vs plan weighting (revenue only)</label><input type="range" min="0" max="150" step="5" value="${S.cash.offers}" data-act="cash" data-key="offers"><output id="o-offers">${S.cash.offers}%</output></div>
+    <div class="ctl"><label>Extra cost savings (beyond plan)</label><input type="range" min="0" max="40" step="1" value="${S.cash.extra}" data-act="cash" data-key="extra"><output id="o-extra">€${S.cash.extra}k</output></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:28px">
+     ${sw('cashsw','oneoffs',S.cash.oneoffs,'Partner investment closes in October','+€200k')}
+     ${sw('cashsw','fac',S.cash.fac,'Shareholder loan drawn in October','+€100k')}
+     ${sw('cashsw','pension',S.cash.pension,'Pay the pension instalment in October','−€'+BR.pension+'k')}
+    </div></div>
+   <div id="oct-out">${octOut()}</div>`);
+  const bridgeSec=sec('cash-bridge','route','Cash bridge · October 2026 → April 2027',`From the actual ${K(BR.start)} bank balance at 30 Sep. Every outflow on its own row, inflows in three blocks, and the injection the owners need to keep ${K(BUF)} headroom — measured at each payroll day (~25th) and at month end.`,`<div id="bridge-out">${bridgeOut()}</div>`);
+  return{title:'Cash',sub:'Bank balance against the overdraft floor, what October looks like, and the month-by-month bridge to April 2027.',meta:meta('Data as of','cash 30 Sep 2026'),
+    nav:[['liquidity','Liquidity'],['october','October projection'],['cash-bridge','Cash bridge']],html:`<div class="stack">${liquidity}${oct}${bridgeSec}</div>`};
+};
+function bridgeOut(){
+  const bs=S.bridge,scen=scenArr(bs.scen);
+  const o=bridgeCalc({levers:[...bs.levers],scen,pension:bs.pension});
+  const base=bridgeCalc({levers:[],scen:null});
+  const n=o.n,mlab=BR.months;
+  const totOut=sum(o.out),certain=sum(BR.inflows.issued),ordered=sum(BR.inflows.ordered),offered=sum(BR.inflows.offered);
+  const tiles=`<div class="panel"><h3>The three numbers</h3><div class="d">Total outflows, inflows by certainty and the required injection — and what the headcount scenario changes</div><div class="grid g4">
+    ${tile('Outflows Oct–Apr',K(-totOut),'All cash costs incl. payroll')}
+    ${tile('Issued + ordered inflows',K(certain+ordered),`${K(certain)} invoiced · ${K(ordered)} ordered`)}
+    ${tile('Weighted offers',K(offered),'Pipeline × probability')}
+    ${tile('Owners’ injection needed',K(o.C.inj),`To stay ${K(BUF)} above the floor · without levers ${K(base.B.inj)}`,{tone:o.C.inj>0?'negative':'positive'})}
+   </div></div>`;
+  const chart=panel('Month-end balance in three cases',`Against the ${K(FLOOR)} overdraft floor and the ${K(FLOOR+BUF)} headroom line`,xy({labels:mlab,h:290,ticks:6,zoneBelow:FLOOR,areaBase:FLOOR,series:[{name:'Offers + your levers',type:'line',color:COL.teal,area:1,values:o.C.bal},{name:'Incl. weighted offers',type:'line',color:COL.teal,dash:1,values:o.B.bal},{name:'Ordered work only',type:'line',color:COL.slate,dash:1,values:o.A.bal}],hlines:[{y:FLOOR+BUF,label:'Comfort line',color:COL.amber},{y:FLOOR,label:'Floor '+K(FLOOR),pos:'below'}],fmt:K}));
+  const scenOpts=[['off','No team change'],...S.sc.list.map(x=>[x.id,'Scenario '+x.id+' · '+x.name+' ('+x.ids.size+' people)'])];
+  const lv=panel('Assumptions you can switch','The table, chart and numbers above update immediately',`
+    ${BR.levers.map(L=>sw('lever',L.id,bs.levers.has(L.id),L.label,(L.kind==='one-off'?'+':'+')+K(L.amount)+(L.kind==='monthly'?'/mo':''),L.flag?'⚑ '+L.flag:''+(L.kind==='one-off'?'One-off':'Monthly saving from '+BR.months[L.month])+'')).join('')}
+    ${sw('pensionsw','pension',bs.pension,'Pay the pension instalment in October','−'+K(BR.pension),'Deferred payments fall due')}
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap"><b style="font-size:13.5px">Headcount scenario</b><select data-act="bscen">${scenOpts.map(s=>`<option value="${s[0]}" ${bs.scen===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select><a class="note" href="#/scenarios" style="color:var(--accent)">Edit scenarios →</a></div>`);
+  const sideRows=BR.levers.map(L=>{const r=bridgeCalc({levers:[L.id],scen:null});return{L,eff:base.B.inj-r.C.inj}});
+  S.sc.list.forEach(x=>{const a=scenArr(x.id);if(!a)return;const r=bridgeCalc({levers:[],scen:a});sideRows.push({L:{label:'Team scenario '+x.id+': '+x.name},eff:base.B.inj-r.C.inj})});
+  const side=panel('Scenario levers side by side','Each lever on its own: how much it reduces the required injection, whether or not it is switched on',hb(sideRows.sort((a,b)=>b.eff-a.eff).map(r=>({label:r.L.label,val:r.eff,color:r.eff<0?COL.red:COL.teal})),{fmt:v=>(v<0?'':'−')+K(Math.abs(v))}));
+  // table
+  const rowsOut=BR.outflows.map(r=>[r[0],r[1].map(v=>-v),r[2]]);
+  const mk=(label,arr,tipTxt,c='')=>`<tr><td title="${esc(tipTxt||'')}" class="${c}">${label}</td>${arr.map(v=>`<td class="r ${v<0?'neg':''}">${Math.round(v)?fmtN(v):'–'}</td>`).join('')}<td class="r"><b>${fmtN(sum(arr))}</b></td></tr>`;
+  const head=`<tr><th></th>${mlab.map(m=>`<th class="r">${m}</th>`).join('')}<th class="r">Total</th></tr>`;
+  const totRow=(label,arr,c='')=>`<tr class="tot"><td>${label}</td>${arr.map(v=>`<td class="r ${v<0?'neg':''}">${fmtN(v)}</td>`).join('')}<td class="r">${fmtN(sum(arr))}</td></tr>`;
+  const net=o.out.map((v,i)=>-v+o.inB[i]+o.lev[i]+o.sc[i]+o.pensionRow[i]);
+  const tb=`<div class="scroll"><table>${head}<tbody>
+    ${rowsOut.map(r=>mk(r[0],r[1],r[2])).join('')}
+    ${o.pensionRow.some(v=>v)?mk('Pension instalment',o.pensionRow,'Deferred payment'):''}
+    ${totRow('Total outflows',o.out.map((v,i)=>-v+o.pensionRow[i]))}
+    ${mk('Invoices issued',BR.inflows.issued,'Already invoiced, awaiting payment')}
+    ${mk('Ordered work, to be billed',BR.inflows.ordered,'Signed orders')}
+    ${mk('Weighted offers',BR.inflows.offered,'Open offers × probability')}
+    ${o.levRows.map(r=>mk(r.L.label+(r.L.flag?' ⚑':''),r.row,r.L.flag)).join('')}
+    ${scen?mk('Team scenario '+bs.scen+' (net)',o.sc,'Salary saved less lost revenue, payouts and short-time pay'):''}
+    ${totRow('Net cash flow',net)}
+    <tr class="tot"><td>Month-end balance</td>${o.C.bal.map(v=>`<td class="r ${v<FLOOR?'neg':v<FLOOR+BUF?'warn':''}">${fmtN(v)}</td>`).join('')}<td></td></tr>
+    <tr><td class="mut">Balance on payroll day (~25th)</td>${o.C.pd.map(v=>`<td class="r mut ${v<FLOOR?'neg':''}">${fmtN(v)}</td>`).join('')}<td></td></tr>
+    <tr><td class="mut">Headroom to floor, month end</td>${o.C.bal.map(v=>`<td class="r mut">${fmtN(v-FLOOR)}</td>`).join('')}<td></td></tr></tbody></table></div>`;
+  const mm=panel('Month by month','k€, negative = cash out. Hover a row label for its source. ⚑ marks signatures not yet obtained, overdue items and voluntary measures.',tb);
+  return`<div class="stack">${tiles}<div class="grid g2">${chart}${lv}</div>${side}${mm}</div>`;
+}
+
+/* ---------------- PROJECTS ---------------- */
+function projSplit(p){
+  const e={Oct:{inv:0,ord:0},Nov:{inv:0,ord:0},Dec:{inv:0,ord:0}};
+  p.invoices.forEach(i=>{if(i.status==='paid')return;if(i.due<TODAY){e.Oct.inv+=i.gross*.6;e.Nov.inv+=i.gross*.4}else{const m=MON[+i.due.slice(5,7)-1];if(e[m])e[m].inv+=i.gross}});
+  e.Nov.ord+=p.leftGross*.3;e.Dec.ord+=p.leftGross*.4;return e;
+}
+PRJ.forEach(p=>{p.invoices.forEach(i=>{if(i.status==='open'&&i.due<TODAY)i.status='overdue'});p.sp=projSplit(p);p.expTot=sum(Object.values(p.sp),m=>m.inv+m.ord);p.status=p.invoices.some(i=>i.status==='overdue')?'overdue':p.waiting?'open':'clean'});
+PAGES.projects=()=>{
+  const paid=sum(PRJ,p=>p.paid),wait=sum(PRJ,p=>p.waiting),octU=sum(PRJ,p=>p.issuedOctUnpaid),exp=sum(PRJ,p=>p.expTot),left=sum(PRJ,p=>p.orderedLeft);
+  const people=new Set();PRJ.forEach(p=>p.team.forEach(t=>people.add(t.pid)));
+  const cols=['Oct','Nov','Dec'];
+  const sched=sec('schedule','cal','Project schedule · October to December','Per project: what is already paid, what is waiting for payment, when the cash is expected and who works on it. <b>Click a project to see its team and invoices.</b>',`
+   <div class="grid g3" style="margin-bottom:16px">
+    ${tile('Paid so far (Jul–Oct)',KC(paid/1000),'Gross, incl. VAT')}
+    ${tile('Waiting for payment',KC(wait/1000),`${PRJ.filter(p=>p.status==='overdue').length} projects with overdue invoices`,{tone:'warning'})}
+    ${tile('Issued in October, unpaid',KC(octU/1000),'Not yet due')}
+    ${tile('Cash expected Oct–Dec',KC(exp/1000),'Open invoices + ordered work still to bill')}
+    ${tile('Ordered, left to bill',KC(left),'Net of VAT')}
+    ${tile('People on projects',people.size,'With logged hours Jan–Aug')}
+   </div>
+   <div class="grid g2" style="margin-bottom:16px">${panel('Month by month','Expected cash from invoices already issued and from ordered work, vs the company-level 30 Sep plan (issued + ordered)',xy({labels:cols,series:[{name:'From open invoices',type:'bar',stack:1,color:COL.teal,values:cols.map(m=>Math.round(sum(PRJ,p=>p.sp[m].inv)/1000))},{name:'From ordered work',type:'bar',stack:1,color:COL.light,values:cols.map(m=>Math.round(sum(PRJ,p=>p.sp[m].ord)/1000))},{name:'30 Sep plan',type:'line',color:COL.orange,dash:1,values:[0,1,2].map(i=>BR.inflows.issued[i]+BR.inflows.ordered[i])}],fmt:K,h:240}))}
+   ${panel('Who works on what','Hours Jan–Aug by project',hb(PRJ.slice().sort((a,b)=>b.hours-a.hours).slice(0,8).map(p=>({label:p.client,val:p.hours,color:COL.teal})),{fmt:v=>fmtN(v)+' h'}))}</div>
+   ${panel('Projects',`${PRJ.length} projects with invoices, hours or open orders since July. Net = excl. VAT; cash columns gross (€).`,table('sched',{rows:PRJ,key:r=>r.code,sort:{k:'expTot',d:-1},cols:[
+     {k:'client',label:'Client · project',fmt:r=>`<b>${r.client}</b><br><span class="mut">${r.code} · ${r.name}</span>`},
+     {k:'status',label:'Status',fmt:r=>r.status==='overdue'?pill('Overdue','bad'):r.status==='open'?pill('Open','wa'):pill('Settled','ok')},
+     {k:'paid',label:'Paid',r:1,fmt:r=>E(r.paid)},{k:'waiting',label:'Waiting',r:1,fmt:r=>E(r.waiting)},
+     {k:'expTot',label:'Cash Oct–Dec',r:1,fmt:r=>E(r.expTot)},{k:'orderedLeft',label:'Left to bill (net)',r:1,fmt:r=>K(r.orderedLeft)}],
+     total:{paid:E(paid),waiting:E(wait),expTot:E(exp),orderedLeft:K(left)},
+     detail:r=>`<div class="grid g2"><div><b>Team (hours Jan–Aug)</b><div style="margin-top:6px">${hb(r.team.slice().sort((a,b)=>b.hours-a.hours).map(t=>({label:t.person,val:t.hours,color:COL.teal})),{fmt:v=>v+' h'})}</div></div><div><b>Invoices</b><table style="margin-top:6px"><thead><tr><th>No.</th><th>Issued</th><th>Due</th><th class="r">Gross</th><th>Status</th></tr></thead><tbody>${r.invoices.map(i=>`<tr><td>${i.no}</td><td>${i.issued}</td><td>${i.due}</td><td class="r">${E(i.gross)}</td><td>${i.status==='paid'?pill('Paid','ok'):i.status==='overdue'?pill('Overdue','bad'):pill('Open','wa')}</td></tr>`).join('')}</tbody></table><p class="note">Model: ${r.model} · category: ${r.category}</p></div></div>`}))}`);
+  // money terms
+  const wMargin=(A.projRev-A.projCost)/A.projRev*100,fullM=(A.projRev-A.projHours*A.fullPerHour/1000)/A.projRev*100;
+  const top=PRJ.slice().sort((a,b)=>b.revenue-a.revenue).slice(0,12);
+  const cl={};PRJ.forEach(p=>cl[p.client]=(cl[p.client]||0)+p.revenue);
+  const clr=Object.entries(cl).sort((a,b)=>b[1]-a[1]);const top5=sum(clr.slice(0,5),x=>x[1])/A.projRev*100;
+  const cats={};PRJ.forEach(p=>{const c=cats[p.category]=cats[p.category]||{rev:0,cost:0,h:0,n:0};c.rev+=p.revenue;c.cost+=p.cost;c.h+=p.hours;c.n++});
+  const money=sec('projects','brief','Projects in money terms','What projects cost, what they brought, and how much of the business the project data actually covers. Revenue is net of VAT.',`
+   <div class="grid g4" style="margin-bottom:16px">
+    ${tile('Project revenue (tracked)',KC(A.projRev),`${PRJ.length} projects, Jan–Aug`)}
+    ${tile('Labor cost on projects',KC(A.projCost),'Hours × salary / 160 incl. social charges')}
+    ${tile('Gross margin (weighted)',P(wMargin,1),'Revenue less direct labor',{tone:'positive'})}
+    ${tile('Margin at full staff cost',P(fullM,1),'Incl. share of non-billable time',{tone:fullM<20?'warning':'positive'})}
+    ${tile('Revenue per project hour',E(A.projRev*1000/A.projHours),`Rate card average ${E(sum(PRJ,p=>p.rateCard)*1000/A.projHours)}`)}
+   </div>
+   <div class="grid g2">
+    ${panel('Data coverage','Project economics exist only where hour logs were exported — the rest of the invoiced revenue has no cost attribution yet',`<div class="kv"><span>P&amp;L revenue Jan–Aug</span><b>${K(A.plRev8)}</b></div><div class="kv"><span>Revenue with project hours</span><b>${K(A.projRev)}</b></div><div class="prog"><i style="width:${A.coverage*100}%"></i></div><p class="note">${P(A.coverage*100)} covered · ${K(A.plRev8-A.projRev)} is pass-through, retainers and licences</p>`)}
+    ${panel('By project category','Tracked projects only',`<div class="scroll"><table><thead><tr><th>Category</th><th class="r">#</th><th class="r">Revenue</th><th class="r">Labor</th><th class="r">Margin</th></tr></thead><tbody>${Object.entries(cats).map(([k,c])=>`<tr><td>${k}</td><td class="r">${c.n}</td><td class="r">${K(c.rev)}</td><td class="r">${K(c.cost)}</td><td class="r ${cls(c.rev-c.cost)}">${P((c.rev-c.cost)/c.rev*100)}</td></tr>`).join('')}</tbody></table></div>`)}
+   </div>
+   <div class="grid g2" style="margin-top:16px">
+    ${panel('Top projects: revenue vs labor cost','12 largest by net revenue (k€)',xy({labels:top.map(p=>p.client.split(' ')[0]),h:280,series:[{name:'Revenue',type:'bar',color:COL.teal,values:top.map(p=>Math.round(p.revenue))},{name:'Labor cost',type:'bar',color:COL.slate,values:top.map(p=>Math.round(p.cost))}],fmt:K}))}
+    ${panel('Top clients by invoiced revenue',`Top 5 = ${P(top5)} of invoiced revenue`,hb(clr.slice(0,8).map(c=>({label:c[0],val:c[1],color:COL.teal})),{fmt:K}))}
+   </div>
+   <div style="margin-top:16px">${panel('Invoiced vs P&amp;L revenue','From 41 invoices checked against the invoice list of 17 Oct; the latest month is partial',xy({labels:PL.map(p=>p.m),series:[{name:'P&L revenue',type:'bar',color:COL.teal,values:PL.map(p=>p.revenue)},{name:'Invoiced (net)',type:'line',color:COL.orange,values:PL.map((p,i)=>Math.round(p.revenue*[.97,.98,1.01,.99,.96,.98,.95,.97,.62][i]))}],fmt:K,h:240}))}</div>`);
+  // pipeline
+  const stages=['Qualified','Proposal sent','Negotiation','Verbal yes','On hold'];
+  const stageRows=stages.map((s,i)=>({label:s,val:sum(A.open.filter(d=>d.stage===s),d=>d.amount),w:sum(A.open.filter(d=>d.stage===s),d=>d.amount*d.prob),n:A.open.filter(d=>d.stage===s).length,color:[COL.slate,COL.blue,COL.violet,COL.teal,COL.amber][i]}));
+  const wl=[3,4,5,6,7,8].map(m=>({m:MON[m-1],won:sum(A.won.filter(d=>+d.close.slice(5,7)===m),d=>d.amount),lost:sum(A.lost.filter(d=>+d.close.slice(5,7)===m),d=>d.amount)}));
+  const owners=[...new Set(DEALS.map(d=>d.owner))].map(o=>({o,won:sum(A.won.filter(d=>d.owner===o),d=>d.amount),lost:sum(A.lost.filter(d=>d.owner===o),d=>d.amount),open:sum(A.open.filter(d=>d.owner===o),d=>d.amount),w:sum(A.open.filter(d=>d.owner===o),d=>d.amount*d.prob)}));
+  const pipe=sec('pipeline','funnel','Sales pipeline: won, lost &amp; waiting','Open offers, what has been decided this year and which deals need a call this week.',`
+   <div class="grid g4" style="margin-bottom:16px">
+    ${tile('Open offers',KC(A.pipe),`${A.open.length} deals`)}
+    ${tile('Weighted open offers',KC(A.pipeW),'Value × stage probability',{tone:'positive'})}
+    ${tile('Win rate (by value)',P(A.winVal),`${A.won.length} won · ${A.lost.length} lost in 2026`,{tone:'warning'})}
+    ${tile('Past close date',KC(A.staleAmt),`${A.stale.length} open deals overdue`,{tone:'negative'})}
+   </div>
+   <div class="grid g2">
+    ${panel('Deal value by stage','Open offers (k€) — bar = value, number = value',hb(stageRows.map(r=>({label:`${r.label} (${r.n})`,val:r.val,color:r.color,tip:`<b>${r.label}</b><br>Value ${K(r.val)}<br>Weighted ${K(Math.round(r.w))}`})),{fmt:K}))}
+    ${panel('Won vs lost by close month','Decided deals only (k€)',xy({labels:wl.map(x=>x.m),series:[{name:'Won',type:'bar',color:COL.teal,values:wl.map(x=>x.won)},{name:'Lost',type:'bar',color:COL.red,values:wl.map(x=>x.lost)}],fmt:K,h:230}))}
+   </div>
+   <div style="margin-top:16px">${panel('Deals to close — ranked by weighted value','These open offers are what the Oct–Dec “offered” pipeline depends on. Overdue close dates need a call, a new date, or a “lost”.',table('deals',{rows:A.open.map(d=>({...d,w:d.amount*d.prob})),sort:{k:'w',d:-1},cols:[
+     {k:'client',label:'Client · deal',fmt:r=>`<b>${r.client}</b><br><span class="mut">${r.name}</span>`},{k:'stage',label:'Stage',fmt:r=>pill(r.stage,r.stage==='Verbal yes'?'ok':r.stage==='On hold'?'gr':'bl')},{k:'owner',label:'Owner'},
+     {k:'amount',label:'Value',r:1,fmt:r=>K(r.amount)},{k:'prob',label:'Prob.',r:1,fmt:r=>P(r.prob*100)},{k:'w',label:'Weighted',r:1,fmt:r=>K(Math.round(r.w))},
+     {k:'close',label:'Close date',nw:1,fmt:r=>r.close+(r.close<TODAY?' '+pill('overdue','bad'):'')}]}))}</div>
+   <div style="margin-top:16px">${panel('Pipeline by owner','Won, lost and open value per deal owner (k€)',`<div class="scroll"><table><thead><tr><th>Owner</th><th class="r">Won</th><th class="r">Lost</th><th class="r">Open</th><th class="r">Weighted open</th></tr></thead><tbody>${owners.map(o=>`<tr><td>${o.o}</td><td class="r pos">${K(o.won)}</td><td class="r neg">${K(o.lost)}</td><td class="r">${K(o.open)}</td><td class="r">${K(Math.round(o.w))}</td></tr>`).join('')}</tbody></table></div>`)}</div>`);
+  const marg=sec('margins','calc','Project margins &amp; staff cost','Click a header to sort. “Full margin” also charges each project its share of non-billable staff time.',panel('','',table('marg',{rows:PRJ,sort:{k:'fullMargin',d:1},cols:[
+    {k:'client',label:'Project',fmt:r=>`<b>${r.client}</b><br><span class="mut">${r.name}</span>`},{k:'model',label:'Billing model'},{k:'revenue',label:'Revenue',r:1,fmt:r=>K(Math.round(r.revenue))},{k:'cost',label:'Direct labor',r:1,fmt:r=>K(Math.round(r.cost))},
+    {k:'dm',label:'Direct margin',r:1,val:r=>r.dm/r.revenue,fmt:r=>`<span class="${cls(r.dm)}">${P(r.dm/r.revenue*100)}</span>`},{k:'fullMargin',label:'Full margin (k€)',r:1,fmt:r=>`<span class="${cls(r.fullMargin)}">${K(Math.round(r.fullMargin))}</span>`},
+    {k:'hours',label:'Hours',r:1,fmt:r=>fmtN(r.hours)},{k:'ehr',label:'€/hour',r:1,fmt:r=>E(r.ehr)}],
+    total:{revenue:K(Math.round(A.projRev)),cost:K(Math.round(A.projCost)),hours:fmtN(A.projHours),ehr:E(A.projRev*1000/A.projHours)}})));
+  return{title:'Projects',sub:'What is paid, what is waiting, what comes in October to December and who works on each project — then the money, the sales pipeline and the margins.',
+    meta:meta('Data as of','invoices to 17 Oct · open items 30 Sep'),nav:[['schedule','Schedule Oct–Dec'],['projects','Money terms'],['pipeline','Pipeline'],['margins','Margins &amp; staff cost']],html:`<div class="stack">${sched}${money}${pipe}${marg}</div>`};
+};
+
+/* ---------------- PEOPLE ---------------- */
+function utilByMonth(){return MON.slice(0,8).map((m,i)=>{const b=sum(PPL,p=>p.months[i].billable),pf=sum(PPL,p=>p.months[i].performance),t=sum(PPL,p=>p.months[i].target);return{m,pct:b/pf*100,goal:t/pf*100,bill:b}})}
+PAGES.people=()=>{
+  const u=utilByMonth(),labels=u.map(x=>x.m);
+  const avgU=A.billH/A.goalH*100;
+  const otAl=PPL.filter(p=>p.overtime>=40).sort((a,b)=>b.overtime-a.overtime),holLow=PPL.filter(p=>p.holiday<=20&&p.team!=='Ops'),holBig=PPL.filter(p=>p.holiday>120);
+  const cap=sec('capacity','gauge','Capacity &amp; utilization','How much of the available time goes into billable work, against each role’s target.',`
+   <div class="grid g4" style="margin-bottom:16px">
+    ${tile('Billable share of hours',P(A.billPct,1),'Billable ÷ worked hours, Jan–Aug',{tone:'warning'})}
+    ${tile('Against goal',P(avgU,1),'Billable hours ÷ role targets',{tone:avgU<90?'warning':'positive'})}
+    ${tile('Non-billable hours',fmtN(A.perfH-A.billH)+' h','Internal, admin, pitching, bench time')}
+    ${tile('Short-time work',PPL.filter(p=>p.rht).length+' people','Reduced hours since August',{tone:'warning'})}
+   </div>
+   <div class="grid g2">${panel('Utilization trend','Team billable share by month vs target',xy({labels,series:[{name:'Billable share',type:'line',color:COL.teal,values:u.map(x=>+x.pct.toFixed(1))},{name:'Target',type:'line',color:COL.slate,dash:1,values:u.map(x=>+x.goal.toFixed(1))}],fmt:v=>v+'%',tickFmt:v=>v+'%',yMin:30,h:250}))}
+   ${panel('Utilization by team','Billable share, Jan–Aug',hb([...new Set(PPL.map(p=>p.team))].filter(t=>t!=='Ops').map(t=>{const g=PPL.filter(p=>p.team===t);return{label:`${t} (${g.length})`,val:sum(g,p=>p.billH)/sum(g,p=>p.perfH)*100,color:COL.teal}}),{max:100,fmt:v=>P(v)}))}</div>
+   <div class="grid g3" style="margin-top:16px">
+    ${panel('High overtime saldo','≥ 40 h balance — capacity bottleneck risk',otAl.map(p=>`<div class="kv"><span>${p.name}</span><b class="warn">${p.overtime} h</b></div>`).join('')||'<p class="note">None.</p>')}
+    ${panel('Low holiday saldo','≤ 20 h remaining — recovery risk',holLow.map(p=>`<div class="kv"><span>${p.name}</span><b class="neg">${p.holiday} h</b></div>`).join('')||'<p class="note">None.</p>')}
+    ${panel('Large holiday banks','> 120 h saldo — plan leave to avoid a year-end liability',holBig.map(p=>`<div class="kv"><span>${p.name}</span><b class="warn">${p.holiday} h</b></div>`).join('')||'<p class="note">None.</p>')}
+   </div>`);
+  const onp=sec('people','users','People on projects','Who works on what, how many hours, what those hours cost (salary / 160) and the revenue they are attributed (project revenue × share of project hours). Click a person to see projects.',`
+   <div class="grid g4" style="margin-bottom:16px">
+    ${tile('People on tracked projects',PPL.filter(p=>p.turnover>0).length,'Of '+PPL.length+' on payroll')}
+    ${tile('Project hours & cost',fmtN(A.projHours)+' h',K(Math.round(A.projCost))+' labor')}
+    ${tile('Non-billable hours YTD',fmtN(A.perfH-A.billH),'Capacity not sold',{tone:'warning'})}
+    ${tile('Billable turnover vs goal YTD',P(sum(PPL,p=>p.turnover)/sum(PPL,p=>p.goalTurnover)*100),'Attributed turnover ÷ goal',{tone:'warning'})}
+   </div>`+panel('Staff allocation &amp; economics','',table('alloc',{rows:PPL.filter(p=>p.turnover>0),key:r=>r.id,sort:{k:'turnover',d:-1},cols:[
+     {k:'name',label:'Name',fmt:r=>`<b>${r.name}</b><br><span class="mut">${r.title}</span>`},{k:'team',label:'Team'},{k:'billH',label:'Billable h',r:1,fmt:r=>fmtN(r.billH)},{k:'turnover',label:'Turnover YTD',r:1,fmt:r=>E(r.turnover)},
+     {k:'vsGoal',label:'vs goal',r:1,val:r=>r.vsGoal||0,fmt:r=>r.vsGoal?`<span class="${r.vsGoal<85?'warn':'pos'}">${P(r.vsGoal)}</span>`:'—'}],
+     detail:r=>{const t=PRJ.map(p=>({p,t:p.team.find(x=>x.pid===r.id)})).filter(x=>x.t).sort((a,b)=>b.t.hours-a.t.hours);return`<b>Projects</b>${hb(t.map(x=>({label:`${x.p.client} · ${x.p.name}`,val:x.t.hours,color:COL.teal})),{fmt:v=>v+' h'})}`}})));
+  const cost=sec('people-cost','cash','People: cost vs contribution',`One row per person on the October payroll. YTD = Jan–Aug 2026. Turnover = invoiced project revenue × the person’s share of that project’s hours. <b>Click a column to sort.</b>`,`
+   <div class="grid g4" style="margin-bottom:16px">
+    ${tile('Loaded payroll / month',E(A.payroll),'Gross × 1.17 social charges',{icon:'cash'})}
+    ${tile('Attributed turnover YTD',KC(sum(PPL,p=>p.turnover)/1000),'Project revenue by hours share')}
+    ${tile('Notice, salary-weighted',(sum(PPL,p=>p.notice*p.loaded)/A.payroll).toFixed(1)+' months','Statutory by years of service')}
+    ${tile('On short-time work',PPL.filter(p=>p.rht).length,'Salary partly covered by the state scheme',{tone:'warning'})}
+   </div>`+panel('Per person','Contribution = attributed turnover − loaded cost Jan–Aug',table('cost',{rows:PPL,key:r=>r.id,sort:{k:'contrib',d:1},cols:[
+     {k:'name',label:'Name',fmt:r=>`<b>${r.name}</b><br><span class="mut">${r.team} · group ${r.group}</span>`},{k:'loaded',label:'Loaded €/mo',r:1,fmt:r=>E(r.loaded)},{k:'billH',label:'Billable h',r:1,fmt:r=>fmtN(r.billH)},{k:'billPct',label:'Billable %',r:1,fmt:r=>P(r.billPct)},
+     {k:'turnover',label:'Turnover YTD',r:1,fmt:r=>E(r.turnover)},{k:'contrib',label:'Contribution YTD',r:1,fmt:r=>`<span class="${cls(r.contrib)}">${E(r.contrib)}</span>`},
+     {k:'notice',label:'Notice',r:1,fmt:r=>r.notice+' mo'},{k:'rht',label:'Short-time',r:1,fmt:r=>r.rht?pill(r.rht+'%','wa'):'–'}],
+     total:{loaded:E(A.payroll),billH:fmtN(A.billH),turnover:E(sum(PPL,p=>p.turnover)),contrib:`<span class="${cls(sum(PPL,p=>p.contrib))}">${E(sum(PPL,p=>p.contrib))}</span>`}})));
+  // plan list
+  const pay=PPL.map(p=>({...p,slip:Math.round(p.gross*(1+((p.id*37)%7-3)/250))}));
+  const planTot=sum(PPL,p=>p.gross),slipTot=sum(pay,p=>p.slip);
+  const planSec=sec('plan','list','Staff plan list vs payslips and P&amp;L','The October staffing list (people, pensum, entry date, plan group, monthly gross) checked against the September payslips and the P&amp;L personnel cost.',`
+   <div class="grid g3" style="margin-bottom:16px">
+    ${tile('List: gross / month',E(planTot),'Sum of the plan list')}
+    ${tile('Payslips Sep: gross / month',E(slipTot),`Δ ${E(slipTot-planTot)} vs list`)}
+    ${tile('If groups 2 and 3 left the payroll',E(sum(PPL.filter(p=>p.group>=2),p=>p.loaded))+'/mo',`${PPL.filter(p=>p.group>=2).length} people · loaded cost`,{tone:'positive'})}
+   </div>
+   ${panel('Does it fit?','Salary numbers against payslips and the P&L',`<div class="kv"><span>Loaded payroll from payslips</span><b>${E(Math.round(slipTot*D.company.load))}</b></div><div class="kv"><span>P&amp;L personnel cost, September</span><b>${K(PL[8].personnel)}</b></div><div class="kv"><span>Difference (training, bonus, freelancers booked as personnel)</span><b>${E(PL[8].personnel*1000-Math.round(slipTot*D.company.load))}</b></div>`)}
+   <div style="margin-top:16px">${panel('Per person','List salary against the September payslip',table('plan',{rows:pay,key:r=>r.id,sort:{k:'group',d:1},cols:[{k:'name',label:'Name'},{k:'team',label:'Team'},{k:'pensum',label:'Pensum',r:1,fmt:r=>P(r.pensum*100)},{k:'entryYear',label:'Entry',r:1},{k:'group',label:'Group',r:1,fmt:r=>pill('Group '+r.group,r.group===1?'ok':r.group===2?'wa':'bad')},{k:'gross',label:'List €',r:1,fmt:r=>E(r.gross)},{k:'slip',label:'Payslip €',r:1,fmt:r=>E(r.slip)}]}))}</div>`);
+  const toScen=`<a class="cta" data-act="go" data-r="scenarios"><span style="display:flex;gap:14px;align-items:center"><span style="color:var(--accent);width:22px">${ic('route')}</span><span><b>What if the team changes?</b><span>Build three scenarios: salary saved vs revenue lost, payback and effect on cash</span></span></span><span style="width:22px;color:var(--accent)">${ic('arrow')}</span></a>`;
+  return{title:'People',sub:'How busy the team is, who works on what, what each person costs against what they bring in, and what a headcount change does to cash.',
+    meta:meta('Capacity window','Jan – Aug 2026 · payslips Sep'),nav:[['capacity','Capacity'],['people','On projects'],['people-cost','Cost vs contribution'],['plan','Staff plan list']],html:`<div class="stack">${cap}${onp}${cost}${toScen}${planSec}</div>`};
+};
+
+/* ---------------- ANALYSIS ---------------- */
+function gapLevers(){return[
+ ['rate','Capture the rate card on capped work',`Capped projects realise ${P(sum(PRJ.filter(p=>p.model==='Capped'),p=>p.revenue)/sum(PRJ.filter(p=>p.model==='Capped'),p=>p.rateCard)*100)} of the rate card; target 75%`,Math.round(sum(PRJ.filter(p=>p.model==='Capped'),p=>Math.max(0,p.rateCard*0.75-p.revenue))/8*1.1),'P&L'],
+ ['cap','Cap change-requests: bill beyond the cap','Scope changes billed hourly, with a signed change note',14,'P&L'],
+ ['bill','Bill the work currently never invoiced','Hours without a project order: pitch, support, “quick favours”',18,'P&L'],
+ ['util','Lift billable share by 6 points','Match bench time to open orders (short-time work covers the rest)',Math.round(A.perfH/8*0.06*165/1000),'P&L'],
+ ['rht','Deeper short-time work on group 2 and 3','Applies from November',20,'Cash'],
+ ['lease','Renegotiate the studio lease','Landlord open to a step-down',6,'P&L'],
+ ['tools','Cut tool and licence seats','Software audit done, 40 seats unused',4,'P&L'],
+ ['hc','Team scenario A: '+S.sc.list[0].name,'Steady saving after notice, net of the revenue they bring',Math.max(0,Math.round(scenarioResult(S.sc.list[0]).steady)),'P&L'],
+];}
+PAGES.analysis=()=>{
+  const worst=PRJ.slice().sort((a,b)=>a.fullMargin-b.fullMargin).slice(0,2);
+  const situ=sec('summary','bulb','Situation, risks &amp; actions','Current situation, key risks, action plan, where to look and the KPIs to review weekly.',`
+   <div class="grid g2">
+    ${panel('Current situation','',`<ul class="t">
+      <li>Revenue is <b>${KC(A.avgRev3)}/month</b> against a full cost of <b>${KC(A.avgCost3)}</b>: a structural gap of <b class="neg">${KC(A.gap)}/month</b>.</li>
+      <li>${A.lossMonths} of ${A.months} months are loss-making; equity fell from ${K(D.eqStart)} to ${KC(A.equity)}, ≈${A.eqMonths.toFixed(1)} months of runway at the current pace.</li>
+      <li>Bank is <b>${K(A.cash)}</b>, with <b>${K(A.headroom)}</b> of headroom to the overdraft floor.</li>
+      <li>Only <b>${P(A.billPct,1)}</b> of worked hours are billable; capped and fixed-fee work realises just 54–86% of the rate card.</li>
+      <li>Open pipeline ${KC(A.pipe)} (${KC(A.pipeW)} weighted) but ${A.stale.length} deals are past their close date.</li></ul>`)}
+    ${panel('Key risks','Ranked by how directly they threaten solvency in the next 4 months',[
+     ['1','Cash turns negative this winter if offers convert slowly',(()=>{const b=bridgeCalc({levers:[],scen:null}),f=a=>{const i=a.findIndex(v=>v<0);return i<0?'not before May':BR.months[i]};return`Ordered work only: below zero from ${f(b.A.bal)}; with weighted offers from ${f(b.B.bal)}, still above the overdraft line`})()],['2','Two capped projects run below cost once overhead is charged',`${worst.map(p=>p.client).join(' and ')} — re-scope before the next phase`],['3','Client concentration','Top 5 clients bring ~65% of project revenue'],['4','Equity slowly eroding','About '+KC(-sum(PL.slice(-3),p=>p.net)/3)+' a month since July — fine for a year, not for two'],['5','Key people on high overtime and low holiday balance','Burnout risk and a year-end liability']].map((r,i)=>`<div class="risk ${i>2?'m':''}"><div class="n">${r[0]}</div><div><b>${r[1]}</b><div class="note">${r[2]}</div></div></div>`).join(''))}
+   </div>
+   <div style="margin-top:16px">${panel('Action plan','What to do, in order. Tick items off as they are done. Impact is the direct effect on cash or run-rate.',`<div class="scroll"><table><thead><tr><th></th><th>Action</th><th>Owner</th><th>By</th><th class="r">Impact</th></tr></thead><tbody>${[
+     ['a1','Chase 60+ day receivables; weekly call list','Rosa Quinn','24 Oct','+€118k cash'],['a2','Decide on partner investment / owner top-up','Anselm Voigt','15 Nov','up to +€350k cash'],['a3','Re-quote capped scope on Claims portal and Replatform','Greta Albrecht','7 Nov','+€14k/mo'],['a4','Move all “overdue close date” deals to a decision','Livia Brandt','24 Oct','Pipeline hygiene'],['a5','Announce headcount scenario and short-time extension','Livia Brandt','31 Oct','+€20k–60k/mo'],['a6','Weekly 13-week cash forecast to the owners','Rosa Quinn','Weekly','Early warning']
+    ].map(r=>`<tr><td><input type="checkbox" data-act="action" data-key="${r[0]}" ${S.actionDone.has(r[0])?'checked':''}></td><td style="${S.actionDone.has(r[0])?'text-decoration:line-through;color:var(--muted)':''}">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="r"><b>${r[4]}</b></td></tr>`).join('')}</tbody></table></div>`)}</div>
+   <div class="grid g3" style="margin-top:16px">
+    ${panel('Where to look','',`<ul class="t"><li><a href="#/cash" style="color:var(--accent)">Cash</a>: October levers and the bridge</li><li><a href="#/projects" style="color:var(--accent)">Projects</a>: overdue invoices and capped scope</li><li><a href="#/people" style="color:var(--accent)">People</a>: contribution and scenarios</li></ul>`)}
+    ${panel('Ideas to improve','',`<ul class="t"><li>Productise the design-system offer: fixed scope, fixed price</li><li>Retainers for the 3 largest clients</li><li>White-label capacity to partner agencies</li></ul>`)}
+    ${panel('KPIs to review every week','',`<ul class="t"><li>Bank balance and headroom</li><li>Billable share (target ≥ 60%)</li><li>Overdue receivables</li><li>Weighted pipeline ≥ 2× quarterly gap</li></ul>`)}
+   </div>
+   <div class="grid g2" style="margin-top:16px">
+    ${panel('Data quality · fixed','What was corrected for these boards',`<ul class="t"><li>Invoices matched to the invoice list of 17 Oct</li><li>Payslips replace the plan list for cost figures</li><li>Leavers removed from the October payroll</li></ul>`)}
+    ${panel('Known gaps','Where sources disagree, the newer and more granular one was used',`<ul class="t"><li>${P((1-A.coverage)*100)} of revenue has no project hours</li><li>No contract file: notice periods are statutory assumptions</li></ul>`)}
+   </div>`);
+  // anti-crisis
+  const gl=gapLevers();
+  const model=['Hourly','Capped','Fixed fee'].map(m=>{const g=PRJ.filter(p=>p.model===m);return{m,h:sum(g,p=>p.hours),mph:(sum(g,p=>p.revenue)-sum(g,p=>p.cost))*1000/sum(g,p=>p.hours),rev:sum(g,p=>p.revenue)*1000/sum(g,p=>p.hours),cap:sum(g,p=>p.revenue)/sum(g,p=>p.rateCard)*100}});
+  const unb=PRJ.slice().sort((a,b)=>b.unbilled-a.unbilled).slice(0,10);
+  const loss=PRJ.filter(p=>p.fullMargin<0);
+  const cats={};PRJ.forEach(p=>{const c=cats[p.category]=cats[p.category]||{h:0,m:0,n:0,rev:0};c.h+=p.hours;c.m+=p.fullMargin;c.n++;c.rev+=p.revenue});
+  const capt=sum(PRJ,p=>p.revenue)/sum(PRJ,p=>p.rateCard)*100;
+  const ac=sec('anti-crisis','flame','Where margin leaks: improvement levers','Why the result slipped this year, what protects cash in the next weeks, and how to get back to a healthy margin within six months. Built on the true-margin analysis of rate cards, salaries and invoices.',`
+   <div class="grid g4" style="margin-bottom:16px">
+    ${tile('Rate-card capture',P(capt),'Billed ÷ rate-card value of hours worked',{tone:'warning'})}
+    ${tile('Work never billed',KC(sum(PRJ,p=>p.unbilled)),'Rate-card value given away, Jan–Aug',{tone:'negative'})}
+    ${tile('Leak vs gap per month',KC(sum(PRJ,p=>p.unbilled)/8),`vs gap ${KC(A.gap)}/month`,{tone:'warning'})}
+    ${tile('Margin: hourly vs capped',`${P(model[0].mph/model[0].rev*100)} / ${P(model[1].mph/model[1].rev*100)}`,'Direct margin by billing model',{tone:'warning'})}
+   </div>
+   <div class="grid g2">
+    ${panel('Margin per hour: billed hourly vs capped','Loaded cost per hour is the same; the billing model decides the margin (€/hour)',xy({labels:model.map(m=>m.m),series:[{name:'Revenue per hour',type:'bar',color:COL.teal,values:model.map(m=>Math.round(m.rev))},{name:'Margin per hour',type:'bar',color:COL.orange,values:model.map(m=>Math.round(m.mph))}],fmt:v=>'€'+v,h:240}))}
+    ${panel('How the gap closes',`Monthly effect in k€. Tick the levers you commit to; the bar shows how much of the ${KC(A.gap)} gap they close.`,`${gl.map(g=>sw('gap',g[0],S.gapSel.has(g[0]),g[1],'+'+K(g[3]),g[2])).join('')}<div id="gap-out">${gapOut()}</div>`)}
+   </div>
+   <div class="grid g2" style="margin-top:16px">
+    ${panel('Where the work is given away','Top 10 projects by rate-card value worked but not billed (k€)',hb(unb.map(p=>({label:p.client,val:p.unbilled,color:COL.orange,tip:`<b>${p.name}</b><br>Model ${p.model}<br>Rate card ${K(Math.round(p.rateCard))} · billed ${K(Math.round(p.revenue))}`})),{fmt:v=>K(Math.round(v))}))}
+    ${panel('Loss-making projects','Margin below zero after allocating non-billable staff time',loss.length?`<div class="scroll"><table><thead><tr><th>Project</th><th class="r">Revenue</th><th class="r">Full margin</th></tr></thead><tbody>${loss.map(p=>`<tr><td><b>${p.client}</b><br><span class="mut">${p.name} · ${p.model}</span></td><td class="r">${K(Math.round(p.revenue))}</td><td class="r neg">${K(Math.round(p.fullMargin))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">None.</p>')}
+   </div>
+   <div style="margin-top:16px">${panel('True margin by category','Per project: Σ hours × (billing rate − cost). Weighted = total margin ÷ total hours.',`<div class="scroll"><table><thead><tr><th>Category</th><th class="r">Projects</th><th class="r">Hours</th><th class="r">Revenue</th><th class="r">Margin / hour (full cost)</th></tr></thead><tbody>${Object.entries(cats).map(([k,c])=>`<tr><td>${k}</td><td class="r">${c.n}</td><td class="r">${fmtN(c.h)}</td><td class="r">${K(Math.round(c.rev))}</td><td class="r ${cls(c.m)}">${E(c.m*1000/c.h)}</td></tr>`).join('')}</tbody></table></div>`)}</div>
+   <div class="grid g2" style="margin-top:16px">
+    ${panel('A · Save liquidity — next 2–6 weeks','Cash first: every step moves money into the account or out of the danger window',`<ul class="t"><li>Collect overdue invoices; stop work on projects &gt; 45 days overdue</li><li>Ask for deposits (30%) on every new order</li><li>Move to interim invoicing monthly</li><li>Draw the shareholder facility only against signed capital</li></ul>`)}
+    ${panel('B · Make the company healthy — next 3–6 months','Stop the leak, then rebuild the pipeline',`<ul class="t"><li>No more capped quotes below 75% of rate card</li><li>Change-request process on every project</li><li>Bench time → internal product / sales support</li><li>Two retainers signed by Q1</li></ul>`)}
+   </div>`);
+  return{title:'Analysis & actions',sub:'Where the company stands, what can go wrong, what to do first — and the levers that close the gap. Every number comes from the same data as the other pages.',
+    meta:meta('Based on','P&L to Sep 2026 · cash 30 Sep'),nav:[['summary','Situation, risks & actions'],['anti-crisis','Where margin leaks']],html:`<div class="stack">${situ}${ac}</div>`};
+};
+function gapOut(){
+  const gl=gapLevers(),sel=gl.filter(g=>S.gapSel.has(g[0])),tot=sum(sel,g=>g[3]),pc=Math.min(100,tot/A.gap*100);
+  return`<div class="kv" style="margin-top:8px"><span><b>Selected levers</b></span><b class="pos">+${K(tot)}/mo</b></div><div class="kv"><span>Monthly gap to break-even</span><b>${K(Math.round(A.gap))}</b></div><div class="prog"><i style="width:${pc}%;background:${pc>=100?COL.teal:COL.amber}"></i></div><p class="note"><b>${P(pc)}</b> of the gap closed${tot>=A.gap?' — break-even reached.':' — still '+K(Math.round(A.gap-tot))+'/month short.'} Rate-card capture and billing discipline are P&amp;L effects; deposits and interim invoicing add cash, not P&amp;L, so they are not counted.</p>`;
+}
+
+/* ---------------- HISTORY ---------------- */
+const YEARS=['2023','2024','2025','2026'];
+const yTot=(y,k,n=12)=>sum(D.years[y].months.slice(0,n),m=>m[k]);
+const catColor={'Product development':COL.teal,'Brand':COL.violet,'Consultancy':COL.blue,'Other':COL.slate};
+function yearBoard(y){
+  const Y=D.years[y],ms=Y.months,lab=ms.map(m=>m.m),rev=yTot(y,'revenue'),net=yTot(y,'net'),last=ms[ms.length-1],hp=D.histProj[y];
+  const persShare=yTot(y,'personnel')/rev*100;
+  const tiles=`<div class="grid g4">
+   ${tile('Revenue',KC(rev),y==='2026'?'Jan–Sep (9 months)':'Full year')}
+   ${tile('Net result',KC(net),`${P(net/rev*100,1)} margin`,{tone:net<0?'negative':'positive'})}
+   ${tile('Cash at year-end',KC(last.cash),y==='2026'?'30 Sep':'31 Dec',{tone:last.cash<0?'negative':''})}
+   ${tile('Equity at year-end',KC(last.equity),y==='2026'?'30 Sep':'31 Dec')}
+   ${tile('Projects',hp.count,`${P(hp.coverage*100)} of revenue covered by project data`)}
+   ${tile('People',Y.people,'On the payroll at year-end')}
+   ${tile('Hours logged',fmtN(Y.people*1560*(y==='2026'?.75:1)*.93)+' h','Across client and internal projects')}
+   ${tile('Personnel share of revenue',P(persShare,1),'Personnel cost ÷ revenue',{tone:persShare>80?'warning':''})}
+  </div>`;
+  const income=sec('y-income','cash','Income','Monthly P&amp;L from the management accounts (k€).',`<div class="grid g2">${panel('Revenue vs full cost','',xy({labels:lab,series:[{name:'Revenue',type:'bar',color:COL.teal,values:ms.map(m=>m.revenue)},{name:'Full cost',type:'line',color:COL.orange,values:ms.map(m=>m.personnel+m.other)}],fmt:K}))}${panel('Net result per month','Red = loss month',xy({labels:lab,series:[{name:'Net',type:'bar',color:v=>v<0?COL.red:COL.teal,values:ms.map(m=>m.net)}],fmt:K,legend:false}))}</div>`);
+  const liq=sec('y-liq','bank','Liquidity','Month-end balance sheet.',`<div class="grid g2">${panel('Cash and equity','',xy({labels:lab,series:[{name:'Cash',type:'line',color:COL.teal,values:ms.map(m=>m.cash)},{name:'Equity',type:'line',color:COL.ink,values:ms.map(m=>m.equity)}],hlines:[{y:150,label:'€150k',color:COL.amber}],fmt:K}))}${panel('Working capital','Receivables, unbilled WIP and payables',xy({labels:lab,series:[{name:'Receivables',type:'line',color:COL.teal,values:ms.map(m=>m.receivables)},{name:'Unbilled WIP',type:'line',color:COL.violet,values:ms.map(m=>m.wip)},{name:'Payables',type:'line',color:COL.orange,values:ms.map(m=>m.payables)}],fmt:K}))}</div>`);
+  const cats=Object.entries(hp.categories);
+  const prj=sec('y-proj','brief','Projects',`${hp.count} projects with time entries in ${y}. Billed value from invoice proposals — ${P(hp.coverage*100)} of P&amp;L project revenue.`,`<div class="grid g2">${panel('By category','Billed value (k€)',hb(cats.map(([k,v])=>({label:k,val:v,color:catColor[k]})),{fmt:K}))}${panel('Top clients','Billed value (k€)',hb(D.clientsHist.slice().sort((a,b)=>b[y]-a[y]).slice(0,6).filter(c=>c[y]>0).map(c=>({label:c.client,val:c[y],color:COL.teal})),{fmt:K}))}</div>`);
+  const mt=sec('y-pl','list','Monthly P&amp;L','',panel('','',`<div class="scroll"><table><thead><tr><th>Month</th><th class="r">Revenue</th><th class="r">Personnel</th><th class="r">Other</th><th class="r">Net</th><th class="r">Cash</th><th class="r">Equity</th></tr></thead><tbody>${ms.map(m=>`<tr><td>${m.m} ${y}</td><td class="r">${K(m.revenue)}</td><td class="r">${K(m.personnel)}</td><td class="r">${K(m.other)}</td><td class="r ${cls(m.net)}">${K(m.net)}</td><td class="r">${K(m.cash)}</td><td class="r">${K(m.equity)}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="r">${K(rev)}</td><td class="r">${K(yTot(y,'personnel'))}</td><td class="r">${K(yTot(y,'other'))}</td><td class="r ${cls(net)}">${K(net)}</td><td></td><td></td></tr></tbody></table></div>`));
+  return`<div class="stack">${tiles}${income}${liq}${prj}${mt}</div>`;
+}
+function compareBoard(){
+  const n=9,labels=MON,cumul=y=>{let c=0;return D.years[y].months.map(m=>c+=m.net)};
+  const cc={2023:COL.slate,2024:COL.blue,2025:COL.violet,2026:COL.red};
+  const key=sec('c-key','list','Key figures',`Like-for-like figures use Jan–Sep for every year; 2026 runs to September.`,panel('','',`<div class="scroll"><table><thead><tr><th></th>${YEARS.map(y=>`<th class="r">${y}</th>`).join('')}</tr></thead><tbody>
+    ${[['Revenue (2026: to Sep)',y=>K(yTot(y,'revenue',y==='2026'?9:12))],['Revenue Jan–Sep',y=>K(yTot(y,'revenue',9))],['Net result Jan–Sep',y=>`<span class="${cls(yTot(y,'net',9))}">${K(yTot(y,'net',9))}</span>`],['Net margin Jan–Sep',y=>P(yTot(y,'net',9)/yTot(y,'revenue',9)*100,1)],['Cash at end of September',y=>K(D.years[y].months[8].cash)],['Equity at end of September',y=>K(D.years[y].months[8].equity)],['People',y=>D.years[y].people],['Revenue per person Jan–Sep',y=>K(Math.round(yTot(y,'revenue',9)/D.years[y].people))],['Projects',y=>D.histProj[y].count]].map(r=>`<tr><td>${r[0]}</td>${YEARS.map(y=>`<td class="r">${r[1](y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`));
+  const inc=sec('c-inc','cash','Income','Monthly P&amp;L per year, same months on one axis.',`<div class="grid g2">${panel('Revenue per month','',xy({labels,series:YEARS.map(y=>({name:y,type:'line',color:cc[y],values:D.years[y].months.map(m=>m.revenue).concat(Array(12).fill(null)).slice(0,12),noDots:1})),fmt:K}))}${panel('Cumulative net result','Running total from January',xy({labels,series:YEARS.map(y=>({name:y,type:'line',color:cc[y],values:cumul(y).concat(Array(12).fill(null)).slice(0,12),noDots:1})),fmt:K}))}</div>`);
+  const src=sec('c-src','funnel','Revenue by source · Jan–Sep','Each row is one category; the bars are the four years. Longer bar = more revenue.',panel('','',Object.keys(catColor).map(c=>`<div style="margin:10px 0"><b>${c}</b>${hb(YEARS.map(y=>({label:y,val:D.histProj[y].categories[c]*0.75*(y==='2026'?1.333:1),color:catColor[c]})),{max:1400,fmt:K})}</div>`).join('')));
+  const liq=sec('c-liq','bank','Liquidity','Month-end cash per year.',panel('Cash at month-end','',xy({labels,series:YEARS.map(y=>({name:y,type:'line',color:cc[y],values:D.years[y].months.map(m=>m.cash).concat(Array(12).fill(null)).slice(0,12),noDots:1})),fmt:K,hlines:[{y:0,label:'0',color:COL.slate}]})));
+  const cl=sec('c-cl','users','Top clients across years','Billed value (k€)',panel('','',table('clients',{rows:D.clientsHist.filter(c=>c['2023']+c['2024']+c['2025']+c['2026']>0),sort:{k:'t',d:-1},cols:[{k:'client',label:'Client',fmt:r=>`<b>${r.client}</b><br><span class="mut">${r.sector}</span>`},...YEARS.map(y=>({k:y,label:y,r:1,fmt:r=>r[y]?K(r[y]):'–'})),{k:'t',label:'Total',r:1,val:r=>r['2023']+r['2024']+r['2025']+r['2026'],fmt:r=>`<b>${K(r['2023']+r['2024']+r['2025']+r['2026'])}</b>`}]})));
+  return`<div class="stack">${key}${inc}${src}${liq}${cl}</div>`;
+}
+PAGES.history=(arg)=>{
+  const y=arg||'2025';
+  const seg=`<div class="seg" style="margin-bottom:20px">${YEARS.map(v=>`<a href="#/history/${v}" class="${y===v?'on':''}">${v}</a>`).join('')}<a href="#/history/compare" class="${y==='compare'?'on':''}">Compare</a></div>`;
+  if(y==='compare')return{title:'History · compare',sub:'Four years at a glance: revenue, result, cash and clients side by side.',meta:meta('Years','2023 – 2026 (Sep)'),html:seg+compareBoard()};
+  return{title:'History · '+y,sub:'Year board: summary, income, liquidity, projects and the full monthly table.',meta:meta('Year',y==='2026'?'2026 · Jan–Sep':y),html:seg+yearBoard(y)};
+};
+
+/* ---------------- UNIT ECONOMICS ---------------- */
+PAGES.unit=()=>{
+  const burnCash=(BAL[5].cash-BAL[8].cash)/3,burnNet=-sum(PL.slice(-3),p=>p.net)/3;
+  const runwayCash=A.headroom/burnCash,runwayNet=A.headroom/burnNet;
+  const projMargin=(A.projRev-A.projCost)/A.projRev*100,overall=A.ytdNet/A.ytdRev*100;
+  const qTarget=1100,cover=A.pipeW/qTarget;
+  const stab=sec('company','scale','How financially stable is the business?','Company-wide margin, utilization, cash and runway.',`<div class="grid g4">
+    ${tile('Overall margin',P(overall,1),'Net result ÷ revenue, YTD',{tone:'warning'})}
+    ${tile('Project margin (direct costs only)',P(projMargin,1),'Revenue less labor on tracked projects',{tone:'positive'})}
+    ${tile('Team utilization — billable',P(A.billPct,1),'Billable ÷ worked hours',{tone:'warning'})}
+    ${tile('Team utilization — against goal',P(A.billH/A.goalH*100,1),'Billable ÷ role targets',{tone:'warning'})}
+    ${tile('Current cash on hand',K(A.cash),'30 Sep')}
+    ${tile('Burn rate — cash',KC(burnCash)+'/mo','Average, Jul–Sep',{tone:'warning'})}
+    ${tile('Burn rate — net loss',KC(burnNet)+'/mo','Average, Jul–Sep',{tone:'warning'})}
+    ${tile('Runway to overdraft limit',`${runwayCash.toFixed(1)} / ${runwayNet.toFixed(1)} mo`,'At cash burn / at net loss',{tone:runwayNet<6?'negative':'warning'})}
+   </div><div style="margin-top:16px"><details><summary>Glossary</summary><dl class="glossary"><dt>Direct margin</dt><dd>Revenue minus the salary cost of the hours booked on the project.</dd><dt>Full margin</dt><dd>As above, plus the project’s share of non-billable staff time.</dd><dt>Utilization against goal</dt><dd>Billable hours divided by each role’s target hours.</dd><dt>Runway</dt><dd>Months until the overdraft floor is reached at the current burn.</dd></dl></details></div>`);
+  const projs=sec('projects','brief','Profitability per project','What each project billed, what its hours cost and what it left. Click a header to sort.',panel('','',table('ue-proj',{rows:PRJ,sort:{k:'fullMargin',d:-1},cols:[{k:'client',label:'Project',fmt:r=>`<b>${r.client}</b><br><span class="mut">${r.name}</span>`},{k:'revenue',label:'Billed',r:1,fmt:r=>K(Math.round(r.revenue))},{k:'cost',label:'Labor cost',r:1,fmt:r=>K(Math.round(r.cost))},{k:'dm',label:'Direct margin',r:1,val:r=>r.dm/r.revenue,fmt:r=>`<span class="${cls(r.dm)}">${P(r.dm/r.revenue*100)}</span>`},{k:'fullMargin',label:'Full margin',r:1,fmt:r=>`<span class="${cls(r.fullMargin)}">${K(Math.round(r.fullMargin))}</span>`},{k:'ehr',label:'Sells at €/h',r:1,fmt:r=>E(r.ehr)},{k:'hourC',label:'Costs €/h',r:1,val:r=>r.cost*1000/r.hours,fmt:r=>E(r.cost*1000/r.hours)}]})));
+  const cl={};PRJ.forEach(p=>{const c=cl[p.client]=cl[p.client]||{client:p.client,rev:0,cost:0,full:0,n:0,since:0};c.rev+=p.revenue;c.cost+=p.cost;c.full+=p.fullMargin;c.n++});
+  D.clientsHist.forEach(h=>{if(cl[h.client])cl[h.client].since=h['2023']+h['2024']+h['2025']+cl[h.client].rev});
+  const clients=sec('clients','users','Profitability per client','The same figures added up per client, with the client’s total revenue since 2023.',panel('','',table('ue-cl',{rows:Object.values(cl),sort:{k:'full',d:-1},cols:[{k:'client',label:'Client',fmt:r=>`<b>${r.client}</b><br><span class="mut">${D.clients[r.client]}</span>`},{k:'n',label:'Projects',r:1},{k:'rev',label:'Billed 2026',r:1,fmt:r=>K(Math.round(r.rev))},{k:'cost',label:'Labor cost',r:1,fmt:r=>K(Math.round(r.cost))},{k:'full',label:'Full margin',r:1,fmt:r=>`<span class="${cls(r.full)}">${K(Math.round(r.full))}</span>`},{k:'since',label:'Revenue since 2023',r:1,fmt:r=>K(Math.round(r.since))}]})));
+  const team=sec('people','cash','Profitability per team member','What each person costs per hour, what an hour sells for, and what they brought in against their salary.',panel('','',table('ue-ppl',{rows:PPL.filter(p=>p.turnover>0),key:r=>r.id,sort:{k:'contrib',d:-1},cols:[{k:'name',label:'Name',fmt:r=>`<b>${r.name}</b><br><span class="mut">${r.title}</span>`},{k:'hourly',label:'Costs €/h',r:1,fmt:r=>E(r.hourly)},{k:'sell',label:'Sells at €/h',r:1,val:r=>r.turnover/r.billH,fmt:r=>E(r.turnover/r.billH)},{k:'billPct',label:'Billable %',r:1,fmt:r=>P(r.billPct)},{k:'turnover',label:'Brought in',r:1,fmt:r=>E(r.turnover)},{k:'cost8',label:'Salary cost',r:1,fmt:r=>E(r.cost8)},{k:'contrib',label:'Net contribution',r:1,fmt:r=>`<span class="${cls(r.contrib)}">${E(r.contrib)}</span>`}]})));
+  const stages=['Qualified','Proposal sent','Negotiation','Verbal yes'];
+  const funnel=sec('pipeline','funnel','Pipeline and funnel','What is in the funnel and how often pitches convert.',`<div class="grid g3" style="margin-bottom:16px">
+    ${tile('Pipeline value — open offers',KC(A.pipe),`${A.open.length} offers`)}
+    ${tile('Pipeline value — weighted',KC(A.pipeW),'')}
+    ${tile('Quarter’s revenue target',KC(qTarget),'Q4 plan')}
+    ${tile('Coverage ratio',cover.toFixed(2)+'×','Weighted pipeline ÷ target',{tone:cover<1?'negative':'positive'})}
+    ${tile('Win rate — by value',P(A.winVal),'',{tone:'warning'})}
+    ${tile('Win rate — by number of deals',P(A.winCnt),`${A.won.length} of ${A.won.length+A.lost.length} decided`)}
+   </div>${panel('Funnel','Open value per stage, then won and lost',hb([...stages.map((s,i)=>({label:s,val:sum(A.open.filter(d=>d.stage===s),d=>d.amount),color:[COL.slate,COL.blue,COL.violet,COL.teal][i]})),{label:'Won 2026',val:sum(A.won,d=>d.amount),color:COL.teal},{label:'Lost 2026',val:sum(A.lost,d=>d.amount),color:COL.red}],{fmt:K}))}
+   <div style="margin-top:16px">${panel('Why deals were lost','Reason recorded at close',hb(Object.entries(A.lost.reduce((a,d)=>(a[d.reason||'Other']=(a[d.reason||'Other']||0)+d.amount,a),{})).map(([k,v])=>({label:k,val:v,color:COL.red})),{fmt:K}))}</div>`);
+  return{title:'Unit economics',sub:'How profitable each project, client and team member is right now, and how financially stable the business is — in one place, with the period and source of every number.',
+    meta:meta('Data as of','P&L Sep 2026 · cash 30 Sep'),nav:[['company','Stability'],['projects','Projects'],['clients','Clients'],['people','Team'],['pipeline','Pipeline']],html:`<div class="stack">${stab}${projs}${clients}${team}${funnel}</div>`};
+};
+
+/* ---------------- TEAM SCENARIOS ---------------- */
+const SC_COL={A:COL.teal,B:COL.violet,C:COL.orange};
+function scTabs(){
+  const a=S.sc.active;
+  return S.sc.list.map(s=>{const r=scenarioResult(s);return`<button class="sctab ${s.id===a?'on':''}" data-act="sctab" data-id="${s.id}"><i style="background:${SC_COL[s.id]}"></i><b>${s.id} · ${esc(s.name)}</b><span>${r.count} people · steady ${sgK(r.steady)}/mo</span></button>`}).join('')+
+  `<span class="sctools"><input type="text" value="${esc(scActive().name)}" maxlength="40" data-act="scname" aria-label="Scenario name">${S.sc.list.filter(s=>s.id!==a).map(s=>`<button class="b" data-act="sccopy" data-from="${s.id}">Copy ${s.id}</button>`).join('')}<button class="b" data-act="scclear">Clear</button></span>`;
+}
+function scPicker(){
+  const sc=scActive();
+  return`<div class="ctl" style="grid-template-columns:1fr 160px;margin-top:0"><label><b>Notice given on</b></label><select data-act="scnotice">${NOTICE_OPTS.map(o=>`<option value="${o[0]}" ${sc.notice===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+   <div style="display:flex;gap:8px;margin:8px 0"><input type="search" placeholder="Search people" value="${esc(S.sc.q)}" data-act="scq" style="flex:1;font:inherit;border:1px solid var(--border);border-radius:10px;padding:6px 10px"><select data-act="scteam"><option value="all">All teams</option>${[...new Set(PPL.map(p=>p.team))].map(t=>`<option ${S.sc.team===t?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div id="sc-list">${scList()}</div>`;
+}
+function scList(){
+  const sc=scActive(),q=S.sc.q.toLowerCase();
+  const shown=PPL.filter(p=>(S.sc.team==='all'||p.team===S.sc.team)&&(!q||p.name.toLowerCase().includes(q)));
+  return`<p class="note" style="margin:0 0 6px">${sc.ids.size} selected · ${shown.length} shown · <b>cost</b> = loaded salary, <b>brings</b> = attributed billable revenue (gross)</p><ul class="plist">${shown.map(p=>{const on=sc.ids.has(p.id),bring=p.turnover/8*(1+D.company.vat),net=bring-p.loaded;return`<li class="${on?'on':''}"><label><input type="checkbox" data-act="scpick" data-id="${p.id}" ${on?'checked':''}><span><b>${p.name}</b><small>${p.team} · ${P(p.pensum*100)} · ${p.rht?'short-time '+p.rht+'% · ':''}${p.notice}-mo notice</small><small>cost <b>${EC(p.loaded)}</b>/mo · brings <b>${EC(bring)}</b>/mo · <span class="${net<0?'neg':'pos'}">${net<0?'covers '+P(bring/p.loaded*100):'+'+EC(net)+' over cost'}</span></small></span></label><select data-act="scover" data-id="${p.id}" title="What-if notice period">${['',1,2,3,4,6].map(v=>`<option value="${v}" ${(sc.over[p.id]??'')===v?'selected':''}>${v===''?p.notice+' mo':v+' mo'}</option>`).join('')}</select></li>`}).join('')}</ul>`;
+}
+function scOut(){
+  const r=scenarioResult(scActive());
+  if(!r.count){SC_BOTTOM='';return`<div class="empty">${ic('users')}<p>Tick people on the left to build scenario ${scActive().id}.</p></div>`}
+  const warn=r.count>=5?`<div class="callout wa" style="margin-bottom:14px">${r.count} notices at the same time: in most EU countries this counts as a collective redundancy, with consultation and notification duties before notice is given. Check with counsel.</div>`:'';
+  const tiles=`<div class="grid g3" style="margin-bottom:16px">
+    ${tile('Payroll removed',EC(r.loaded*1000)+'/mo',`${r.count} people · salary × ${D.company.load} social charges`,{tone:'positive'})}
+    ${tile('Revenue they bring',EC(r.brings*1000)+'/mo',`Attributed billable work; ${S.sc.lost}% assumed lost = ${EC(r.lost*1000)}/mo`,{tone:'warning'})}
+    ${tile('Steady saving after exit',sgK(r.steady)+'/mo','Payroll − lost revenue − lost short-time pay',{tone:r.steady>0?'positive':'negative'})}
+    ${tile('First month with a saving',r.first>=0?SM[r.first]:'—',`All salaries stop ${absLabel(r.lastExit)} · not guaranteed`)}
+    ${tile('Pays back (cumulative > 0)',r.breakEven>=0?SM[r.breakEven]:'not by Dec 27',`One-off payouts ${EC(r.payouts*1000)} (severance + holidays)`,{tone:r.breakEven>=0?'':'negative'})}
+    ${tile('Cumulative cash effect',sgK(r.cumApr),`by Apr 27 · ${sgK(r.cumDec)} by Dec 27`,{tone:r.cumDec>0?'positive':'negative'})}
+   </div>`;
+  const ch=panel('Month by month','Positive = cash saved. Stacked bars show where the effect comes from; the line is the running total.',xy({labels:SM.map(m=>m.replace(' ','’')),h:280,series:[
+    {name:'Salaries + charges saved',type:'bar',stack:1,color:COL.teal,values:r.parts.payroll},
+    {name:'Revenue lost',type:'bar',stack:1,color:COL.red,values:r.parts.revenue},
+    {name:'Short-time pay lost',type:'bar',stack:1,color:COL.amber,values:r.parts.comp},
+    {name:'Severance & holiday payout',type:'bar',stack:1,color:COL.orange,values:r.parts.payout},
+    {name:'Cumulative',type:'line',color:COL.ink,values:r.cum}],fmt:v=>sgK(v),tickFmt:K}));
+  const row=(l,a,b)=>`<tr${b?' class="tot"':''}><td>${l}</td>${a.map(v=>`<td class="r ${v<-0.5?'neg':''}">${Math.abs(v)<0.5?'–':fmtN(v)}</td>`).join('')}</tr>`;
+  const tb=`<div class="scroll" style="margin-top:12px"><table><thead><tr><th>k€</th>${SM.map(m=>`<th class="r">${m}</th>`).join('')}</tr></thead><tbody>${row('Salaries + charges saved',r.parts.payroll)}${row('Revenue lost',r.parts.revenue)}${row('Short-time pay lost',r.parts.comp)}${row('Severance & holiday payout',r.parts.payout)}${row('Net effect',r.monthly,1)}${row('Cumulative',r.cum,1)}</tbody></table></div>`;
+  const pp=panel('Per person','What it costs to keep each person, what they bring, and what leaving does. Sorted by steady saving.',`<div class="scroll"><table><thead><tr><th>Name</th><th>Notice → last salary</th><th class="r">Keep / mo</th><th class="r">Brings / mo</th><th class="r">Revenue at risk / mo</th><th class="r">Steady saving / mo</th><th class="r">Payout</th><th>Pays back</th><th class="r">By Dec 27</th></tr></thead><tbody>${r.rows.slice().sort((a,b)=>b.steady-a.steady).map(x=>`<tr><td><b>${x.p.name}</b><br><span class="mut">${x.p.title}</span></td><td>${x.n} mo${S.sc.list.find(s=>s.id===S.sc.active).over[x.p.id]!=null?' <span class="pill bl">what-if</span>':''} → ${x.exitLabel}</td><td class="r">${E(x.keep*1000)}</td><td class="r">${E(x.bringsMo*1000)}</td><td class="r neg">${E(-x.lostRev*1000)}</td><td class="r ${cls(x.steady)}"><b>${sgK(x.steady)}</b></td><td class="r">${E(-x.payAmt*1000)}</td><td>${x.breakEven>=0?SM[x.breakEven]:'<span class="neg">never</span>'}</td><td class="r ${cls(x.cum[x.cum.length-1])}">${sgK(x.cum[x.cum.length-1])}</td></tr>`).join('')}</tbody></table></div><p class="note">Last salary assumes no illness or accident during notice — each end date can move.</p>`);
+  const base=bridgeCalc({levers:[],scen:null}),w=bridgeCalc({levers:[],scen:r.monthly.slice(0,BR.months.length)});
+  const eff=panel('Effect on the cash bridge','Lowest balance Oct–Apr and the owners’ injection needed to keep €100k above the overdraft floor (plan incl. weighted offers, no levers)',`<div class="grid g3">${tile('Without scenario',K(base.B.inj),'Lowest point '+K(Math.round(base.B.min)))}${tile('With scenario '+scActive().id,K(w.B.inj),'Lowest point '+K(Math.round(w.B.min)),{tone:w.B.inj<base.B.inj?'positive':w.B.inj>base.B.inj?'negative':''})}${tile('Difference',sgK(base.B.inj-w.B.inj),w.B.inj<=base.B.inj?'Less injection needed':'More injection needed — the cut costs cash before it saves')}</div>`);
+  SC_BOTTOM=`<div class="stack">${panel('Month by month, in numbers','k€, positive = cash saved',tb)}${pp}${eff}</div>`;
+  return warn+tiles+ch;
+}
+let SC_BOTTOM='';
+function scOut2(){scOut();return SC_BOTTOM}
+function scCmp(){
+  const R=S.sc.list.map(s=>scenarioResult(s)),base=bridgeCalc({levers:[],scen:null});
+  const inj=R.map(r=>bridgeCalc({levers:[],scen:r.count?r.monthly.slice(0,7):null}).B.inj);
+  const rows=[['People',r=>r.count],['Payroll removed / mo',r=>EC(r.loaded*1000)],['Revenue they bring / mo',r=>EC(r.brings*1000)],['Revenue lost / mo ('+S.sc.lost+'%)',r=>`<span class="neg">${EC(-r.lost*1000)}</span>`],['Steady saving / mo',r=>`<b class="${cls(r.steady)}">${sgK(r.steady)}</b>`],['One-off payouts',r=>EC(-r.payouts*1000)],['First month with a saving',r=>r.first>=0?SM[r.first]:'—'],['Pays back',r=>r.breakEven>=0?SM[r.breakEven]:'<span class="neg">not by Dec 27</span>'],['Cumulative by Apr 27',r=>`<span class="${cls(r.cumApr)}">${sgK(r.cumApr)}</span>`],['Cumulative by Dec 27',r=>`<b class="${cls(r.cumDec)}">${sgK(r.cumDec)}</b>`],['Owners’ injection to Apr 27',(r,i)=>`${K(inj[i])} <span class="mut">(none: ${K(base.B.inj)})</span>`]];
+  const best=R.reduce((b,r,i)=>r.count&&(b<0||r.cumDec>R[b].cumDec)?i:b,-1);
+  return`<div class="grid g2">${panel('Cumulative cash effect','Running total per scenario, Oct 2026 → Dec 2027 (k€)',xy({labels:SM.map(m=>m.replace(' ','’')),h:270,series:R.map((r,i)=>({name:S.sc.list[i].id+' · '+S.sc.list[i].name,type:'line',color:SC_COL[S.sc.list[i].id],values:r.cum,noDots:1})),fmt:sgK,tickFmt:K}))}
+   ${panel('Key figures','Same assumptions for all three',`<div class="scroll"><table><thead><tr><th></th>${S.sc.list.map((s,i)=>`<th class="r"><span style="color:${SC_COL[s.id]}">●</span> ${s.id}${i===best?' '+pill('highest by Dec 27','ok'):''}<br><span class="mut" style="text-transform:none;letter-spacing:0;font-weight:500">${esc(s.name)}</span></th>`).join('')}</tr></thead><tbody>${rows.map(rw=>`<tr><td>${rw[0]}</td>${R.map((r,i)=>`<td class="r">${r.count||rw[0]==='People'?rw[1](r,i):'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)}</div>
+   <div class="callout ok" style="margin-top:16px"><b>Reading the comparison:</b> ${R.every(r=>r.count)?`Scenario A lets ${R[0].count} people go and saves ${sgK(R[0].steady)}/mo, because they bring in only ${EC(R[0].brings*1000)}/mo. Scenario B, with ${R[1].count} people, saves ${sgK(R[1].steady)}/mo: about the same, but with ${EC(R[1].payouts*1000)} of payouts instead of ${EC(R[0].payouts*1000)}, more delivery risk and collective-redundancy rules. Scenario C removes ${EC(R[2].loaded*1000)}/mo of payroll, but those two people bring ${EC(R[2].brings*1000)}/mo, so the real saving is only ${sgK(R[2].steady)}/mo. Cutting the most expensive people is not the same as cutting cost.`:'Fill all three scenarios to compare them.'}</div>`;
+}
+PAGES.scenarios=()=>{
+  const sc=sec('sc','route','Who, when, and what it does to cash','Pick people and a notice date. The board shows, month by month, salary saved against revenue lost, payouts at exit and short-time pay the company stops receiving, then compares three scenarios side by side.',`
+   <div class="callout" style="margin-bottom:16px;display:flex;gap:10px"><span style="width:18px;flex:none;color:var(--accent)">${ic('bulb')}</span><span><b>Input to a decision, not the decision.</b> People are listed by name; nothing is ranked or scored. Skills, key-person risk and client relationships are not in these numbers. Selections stay in this browser tab only.</span></div>
+   <div class="sctabs" id="sc-tabs">${scTabs()}</div>
+   <div class="scgrid">
+     <div class="panel scpick" id="sc-picker">${scPicker()}</div>
+     <div id="sc-out" style="min-width:0">${scOut()}</div>
+   </div><div id="sc-out2" style="margin-top:16px">${SC_BOTTOM}</div>`);
+  const as=sec('sc-assume','calc','Assumptions','Apply to all three scenarios. Change them and every number on this page updates.',`<div class="panel">
+    <div class="ctl"><label>Share of their billable revenue that is lost<small class="note" style="display:block">The rest is taken over by colleagues with spare capacity</small></label><input type="range" min="0" max="100" step="5" value="${S.sc.lost}" data-act="sclost"><output id="o-sclost">${S.sc.lost}%</output></div>
+    <div class="ctl" style="grid-template-columns:minmax(180px,1fr) 200px 74px"><label>Lost revenue hits cash after</label><select data-act="sclag"><option value="0" ${S.sc.lag===0?'selected':''}>same month</option><option value="2" ${S.sc.lag===2?'selected':''}>2 months (invoice + payment terms)</option></select><span></span></div>
+    <div class="ctl" style="grid-template-columns:minmax(180px,1fr) 200px 74px"><label>Severance per person</label><select data-act="scsev">${[0,0.5,1,2,3].map(v=>`<option value="${v}" ${S.sc.sev===v?'selected':''}>${v} month${v===1?'':'s'} of salary</option>`).join('')}</select><span></span></div>
+    ${sw('schol','hol',S.sc.holidayTaken,'Holidays are taken during notice (no payout at exit)','','Otherwise the holiday balance is paid out in the last month')}
+    <p class="note">Notice by years of service: &lt; 1 year → 1 month, 1–9 years → 2 months, 10+ years → 3 months. People on short-time work go back to full pay once notified, so the company loses the state compensation for them.</p></div>`);
+  const cmp=sec('sc-compare','list','Compare scenarios','All three side by side, with the same assumptions.',`<div id="sc-cmp">${scCmp()}</div>`);
+  return{title:'Team scenarios',sub:'Choose people, see how much they bring in, what letting them go saves, when it pays back — and compare three scenarios before anyone has a difficult conversation.',
+    meta:meta('Horizon','Oct 2026 → Dec 2027'),nav:[['sc','Build a scenario'],['sc-assume','Assumptions'],['sc-compare','Compare A · B · C']],html:`<div class="stack">${sc}${as}${cmp}</div>`};
+};
+function scRefresh(what){
+  const set=(id,f)=>{const e=document.getElementById(id);if(e)e.innerHTML=f()};
+  if(what.includes('tabs'))set('sc-tabs',scTabs);
+  if(what.includes('picker'))set('sc-picker',scPicker);
+  if(what.includes('list'))set('sc-list',scList);
+  if(what.includes('out')){set('sc-out',scOut);set('sc-out2',()=>SC_BOTTOM)}
+  if(what.includes('cmp'))set('sc-cmp',scCmp);
+}
+function scTabsLight(){ // update tab captions without replacing the name input (keeps focus)
+  const r=document.querySelectorAll('#sc-tabs .sctab');S.sc.list.forEach((s,i)=>{if(r[i]){const x=scenarioResult(s);r[i].querySelector('b').textContent=s.id+' · '+s.name;r[i].querySelector('span').textContent=x.count+' people · steady '+sgK(x.steady)+'/mo'}});
+}
+
+/* ---------------- WHY boxes (demo explanations) ---------------- */
+const WHY={
+ 'overview:pnl':['Monthly accounts arrive late and as PDFs; nobody sees the trend until the quarter is gone.','Bars are revenue, the line is total cost. Where the line sits above the bars, the month lost money.','Is this a bad month or a new normal? Three red months in a row means: act now.'],
+ 'overview:bs':['Losses do not hit the bank immediately: they eat equity and get hidden in receivables and unbilled work.','Equity shows how many months of losses the company can absorb; working capital shows cash stuck in invoices and WIP.','How much time is left to fix the margin, and how much cash can be freed by invoicing and collecting faster.'],
+ 'cash:liquidity':['“How long does the money last?” is usually answered with a gut feeling.','The solid line is actual bank balance; dotted lines are the cash plan with and without offers that are not yet signed. Shaded red = beyond the overdraft line.','Whether the company can wait for the pipeline, or needs to act on costs or financing now.'],
+ 'cash:october':['Next month is where liquidity problems actually happen — on payroll day.','Move the sliders: collections, deal conversion, savings, financing. The tiles and the bridge recalculate instantly.','Which single lever matters most for the coming month — usually collections, not cost cuts.'],
+ 'cash:cash-bridge':['A cash plan in a spreadsheet hides which assumptions it depends on.','Every outflow is its own row; inflows are split by certainty (invoiced, ordered, offered). Switch levers on and off; the owners’ injection is computed at the lowest point.','How much financing the owners must be ready to provide, and which measures make it unnecessary.'],
+ 'projects:schedule':['Project leads know their projects; nobody sees all open money in one place.','Per project: paid, waiting, overdue, and what is still to bill. Click a row for the team and every invoice.','Which client to call this week, and which project to stop working on until it pays.'],
+ 'projects:projects':['Revenue is visible; the cost of producing it is not.','Revenue vs the salary cost of the hours booked. Coverage shows how much of the business the data actually explains.','Which kind of work and which clients to sell more of.'],
+ 'projects:pipeline':['Pipelines are optimistic and nobody updates close dates.','Weighted value = value × probability. Overdue close dates are flagged — they are usually lost deals not yet admitted.','Whether the pipeline can fill next quarter, and which deals need a decision this week.'],
+ 'projects:margins':['Fixed-fee and capped projects look profitable until the hours are counted.','Direct margin uses only booked hours; full margin also charges each project its share of non-billable time.','Re-price, re-scope, or stop: the bottom of this list is where the year’s loss comes from.'],
+ 'people:capacity':['Low utilization is the quiet killer of a service business, and it shows in the P&L two months late.','Billable share vs target by month and by team; alerts show overload and holiday liabilities.','Where to put people on paid work, and where short-time work is justified.'],
+ 'people:people':['“Who is working on what?” takes a day of asking around.','Hours by person and project, with the revenue those hours generated.','Staffing: who has room for the next order.'],
+ 'people:people-cost':['Salary and contribution live in different systems; comparing them is taboo and hard.','Each person’s loaded cost vs the revenue attributed to their billable hours. Click a column to sort.','A factual basis for staffing, pricing and — if needed — team decisions.'],
+ 'people:plan':['The HR list, payroll and P&L never quite agree.','The staff list is checked against payslips and the P&L, with the difference explained.','Trust in the numbers before they are used for decisions.'],
+ 'scenarios:sc':['Team decisions are made on salary alone — ignoring the revenue people bring, notice periods and payouts.','Each scenario shows salary saved minus revenue lost, payouts and lost short-time pay, month by month. The person list shows cost vs what each person brings.','Which option actually improves cash, when it pays back, and which one only looks good on paper.'],
+ 'scenarios:sc-compare':['Leaders usually see one option at a time.','Three scenarios, same assumptions, one table and one chart.','Pick the option with the best cash effect for the least disruption.'],
+ 'analysis:summary':['Dashboards show numbers; management needs conclusions.','Situation, ranked risks, and an action plan with owners and dates — derived from the same data.','What to do first, who does it, by when.'],
+ 'analysis:anti-crisis':['“We need to cut costs” is the reflex; often the money leaks through pricing and unbilled work.','Rate-card value of hours worked vs what was billed, by project and billing model. Tick levers to see how much of the gap they close.','Fix pricing and billing discipline before touching the team.'],
+ 'unit:company':['Is this a liquidity problem, a profitability problem, or both?','Margin, utilization, cash, burn and runway on one row.','How urgent the situation is, in months.'],
+ 'unit:projects':['Which projects make money?','Billed vs labor cost; sells-at vs costs-per-hour.','Price and scope of the next phase.'],
+ 'unit:clients':['Big clients are not always good clients.','Revenue, labor cost and full margin per client, plus lifetime revenue since 2023.','Where to invest account management time.'],
+ 'unit:people':['What does an hour of each person cost, and what does it sell for?','Cost per hour vs realised selling rate, and net contribution year to date.','Rates, roles and staffing.'],
+ 'unit:pipeline':['Will next quarter be full?','Coverage = weighted pipeline ÷ quarterly target. Below 1× means sales must speed up now.','Sales focus for the next 6 weeks.'],
+};
+let CUR='story';
+const whyBox=id=>{const w=WHY[CUR+':'+id];return w?`<div class="why"><div><span>Problem it solves</span>${w[0]}</div><div><span>How to read it</span>${w[1]}</div><div><span>Decision it supports</span>${w[2]}</div></div>`:''};
+
+/* ---------------- THE CASE (story) ---------------- */
+PAGES.story=()=>{
+  const base=bridgeCalc({levers:[],scen:null});
+  const firstNeg=a=>{const i=a.findIndex(v=>v<0);return i<0?null:BR.months[i]};
+  const ra=scenarioResult(S.sc.list[0]),rc=scenarioResult(S.sc.list[2]);
+  const peak=Math.max(...BAL.map(b=>b.cash)),peakM=BAL.find(b=>b.cash===peak).m;
+  const capRate=sum(PRJ.filter(p=>p.model!=='Hourly'),p=>p.revenue)/sum(PRJ.filter(p=>p.model!=='Hourly'),p=>p.rateCard)*100;
+  const hourRate=sum(PRJ.filter(p=>p.model==='Hourly'),p=>p.revenue)/sum(PRJ.filter(p=>p.model==='Hourly'),p=>p.rateCard)*100;
+  const leak=sum(PRJ,p=>p.unbilled)/8;
+  const ch=(n,icon,route,title,problem,answer,decision)=>`<div class="chapter" data-act="go" data-r="${route}"><div class="cn">${n}</div><div><h3>${title}</h3><p><b>The problem.</b> ${problem}</p><p><b>What the board shows.</b> ${answer}</p><p><b>The decision.</b> ${decision}</p><span class="open">Open the board ${ic('arrow')}</span></div></div>`;
+  const hero=`<div class="hero fade"><div><p class="eyebrow" style="margin-bottom:10px">Case study · fictional company, real method</p>
+    <h2 class="disp" style="font-size:30px;line-height:1.2">“2025 was our best year. So why has the bank balance fallen by ${K(peak-A.cash)} since ${peakM}?”</h2>
+    <p class="sub" style="max-width:none">That was the owners’ question at Lumenfield Studio, a 24-person design and technology studio. The answers were spread over six systems: accounting, bank, time tracking, invoicing, CRM and payroll. This executive dashboard brings them into one model and turns them into decisions.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="b on" data-act="go" data-r="overview">Start the tour ${ic('arrow')}</button><button class="b" data-act="go" data-r="scenarios">Try the team scenarios</button></div></div>
+    <div class="facts">${[['Revenue 2025',KC(yTot('2025','revenue'))],['Team',PPL.length+' people'],['Clients',Object.keys(D.clients).length+' active'],['Projects 2026',PRJ.length+' tracked']].map(f=>`<div><span>${f[0]}</span><b>${f[1]}</b></div>`).join('')}</div></div>`;
+  const five=sec('s-numbers','target','The story in six numbers','Not a crisis — yet. Each number below is a click away from the board that explains it.',`<div class="grid g3">
+    ${tile('Cash today',K(A.cash),`Down from ${K(peak)} in ${peakM}; ${K(A.headroom)} headroom to the overdraft line`,{go:'cash',icon:'bank'})}
+    ${tile('Monthly gap to break-even',KC(A.gap),`${A.lossMonths} of ${A.months} months loss-making since spring`,{tone:'warning',go:'overview#pnl',icon:'target'})}
+    ${tile('Billable share of hours',P(A.billPct),`Target ${D.company.goalUtil}%: the bench grew while orders slowed`,{tone:'warning',go:'people',icon:'gauge'})}
+    ${tile('Rate card actually billed',P(capRate)+' / '+P(hourRate),`Capped & fixed-fee vs hourly work · ${KC(leak)}/mo given away`,{tone:'warning',go:'analysis#anti-crisis',icon:'flame'})}
+    ${tile('Cash plan turns negative',firstNeg(base.B.bal)||'not before May',`If no new orders: ${firstNeg(base.A.bal)||'—'}`,{go:'cash#cash-bridge',icon:'cal'})}
+    ${tile('Team scenario A saves',sgK(ra.steady)+'/mo',`Scenario C (two senior billers) only ${sgK(rc.steady)}/mo`,{go:'scenarios',icon:'users'})}
+   </div>`);
+  const chapters=sec('s-chapters','list','Six questions, six boards','Each board answers one management question. The same data model sits underneath all of them, so the numbers agree everywhere.',`<div class="chapters">
+    ${ch(1,'grid','overview','Where do we stand?','The monthly accounts arrive three weeks late, as a PDF.','Result, equity, cash headroom and monthly P&L on one page.','Is this a bad month or a trend? Here: a trend since April.')}
+    ${ch(2,'wallet','cash','How long does the cash last?','The cash plan lives in a spreadsheet only finance understands.','Bank balance vs the overdraft line, a next-month simulator, and a 7-month bridge with switchable levers.','How much financing to line up, and which levers make it unnecessary.')}
+    ${ch(3,'brief','projects','Which projects make money?','Fixed-fee projects look fine until hours are counted.','Paid, waiting and overdue money per project; margins at direct and full cost; the sales pipeline.','Re-scope two capped projects; chase three overdue clients.')}
+    ${ch(4,'users','people','Who is busy, and who brings what?','Hours, salaries and revenue sit in three tools.','Utilization by month and team, cost vs contribution per person, alerts on overtime and holidays.','Staff the bench onto paid work; use short-time work where there is none.')}
+    ${ch(5,'route','scenarios','What if we change the team?','Cuts are planned on salary alone, ignoring revenue, notice and payouts.','Three scenarios side by side: salary saved, revenue lost, payback month, effect on the cash bridge.','Pick the option that improves cash without cutting the people who earn it.')}
+    ${ch(6,'bulb','analysis','What do we do first?','Numbers without conclusions lead to more meetings.','Situation, ranked risks, an action plan with owners, and the levers that close the gap.','Pricing and billing discipline first, then targeted team changes.')}
+   </div>`);
+  const ba=sec('s-before','scale','Before and after','What changes for the leadership team.',`<div class="grid g2">
+    ${panel('Before','',`<ul class="t x"><li>Accounts 3 weeks after month end, as PDF</li><li>6 exports, 4 spreadsheets, 1 person who knows how they fit</li><li>Cash plan updated monthly, if at all</li><li>Project profitability discussed by feeling</li><li>Team decisions based on salary lists</li></ul>`)}
+    ${panel('After','',`<ul class="t ok"><li>One page per question, refreshed weekly</li><li>Every number shows its period and source</li><li>Next month simulated live in the meeting</li><li>Margins per project, client and person</li><li>Scenarios with revenue, notice and payback — in minutes</li></ul>`)}
+   </div>`);
+  const src=sec('s-sources','route','What it connects','Standard exports from the tools a service company already uses. No new software for the team to learn.',`<div class="panel"><div class="flow">${[['Accounting','P&L, balance sheet'],['Bank','balance, cash plan'],['Time tracking','hours per person & project'],['Invoicing','open & overdue items'],['CRM','deals, stages, owners'],['Payroll','salaries, notice, holidays']].map(s=>`<div class="src"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div><div class="flowarrow">▼</div><div class="model"><b>One data model</b><span>cleaned, matched and checked against each other (e.g. payslips vs P&amp;L, invoices vs revenue)</span></div><div class="flowarrow">▼</div><div class="flow">${['Overview','Cash','Projects','People','Team scenarios','Analysis','History','Unit economics'].map(x=>`<div class="out">${x}</div>`).join('')}</div></div>`);
+  const end=sec('s-end','spark','How the story ends','What Lumenfield decided after two sessions with the dashboard.',`<div class="grid g3">
+    ${panel('1 · Protect cash','Weeks 1–6',`<p>Chase ${K(118)} of 60+ day receivables, invoice monthly instead of at milestones, ask 30% deposits on new orders. <b>No financing needed</b> if offers convert at plan.</p>`)}
+    ${panel('2 · Fix the margin','Months 1–6',`<p>No capped quotes below 75% of the rate card, change requests billed hourly, bench time moved onto paid work. Together about <b>${KC(sum(gapLevers().filter(g=>['rate','cap','bill'].includes(g[0])),g=>g[3]))}/month</b> of the ${KC(A.gap)} gap.</p>`)}
+    ${panel('3 · Adjust the team, carefully','Decision in November',`<p>Scenario A (${ra.count} people, ${sgK(ra.steady)}/mo steady) instead of cutting senior billers (scenario C, ${sgK(rc.steady)}/mo). Back to break-even in the first half of 2027.</p>`)}
+   </div><p class="note" style="margin-top:14px">All names, numbers and events in this case study are fictional and generated for demonstration. The method and the boards are those of a real engagement.</p>`);
+  return{title:'The case',sub:'An executive finance dashboard for a service company, shown on a fictional 24-person studio. Start here: the story, the questions it answers, and how the pieces fit.',
+    meta:meta('Data in this demo','fictional · EUR · as of Oct 2026'),html:hero+`<div class="stack" style="margin-top:28px">${five}${chapters}${ba}${src}${end}</div>`};
+};
+
+/* ============================== router & actions ============================== */
+const NAV=[['story','The case','spark'],['overview','Overview','grid'],['cash','Cash','wallet'],['projects','Projects','brief'],['people','People','users'],['scenarios','Team scenarios','route'],['analysis','Analysis','bulb'],['history/2025','History','hist'],['unit','Unit economics','calc']];
+function route(){
+  let h=location.hash.replace(/^#\/?/,'')||'story';const [r,arg]=h.split('/');
+  CUR=PAGES[r]?r:'story';const page=PAGES[CUR],res=page(arg);
+  document.getElementById('ptitle').textContent=res.title.replace('&amp;','&');document.getElementById('psub').textContent=res.sub;document.getElementById('pmeta').innerHTML=res.meta||'';
+  document.title=res.title.replace('&amp;','&')+' · Lumenfield Studio (case study)';
+  document.getElementById('tabs').innerHTML=NAV.map(n=>`<a href="#/${n[0]}" class="${(n[0].split('/')[0]===CUR)?'on':''}">${ic(n[2])}<span>${n[1]}</span></a>`).join('');
+  document.getElementById('main').innerHTML=(res.nav?secnav(res.nav):'')+res.html;
+  window.scrollTo({top:0});
+}
+function go(r){const [p,a]=r.split('#');location.hash='#/'+p;if(a)setTimeout(()=>document.getElementById(a)&&document.getElementById(a).scrollIntoView({behavior:'smooth'}),60)}
+window.addEventListener('hashchange',route);
+const ACT={
+  go:el=>go(el.dataset.r),
+  scroll:el=>{const t=document.getElementById(el.dataset.id);t&&t.scrollIntoView({behavior:'smooth'})},
+  sort:el=>{const id=el.dataset.t,k=el.dataset.k,c=TB[id];const cur=SORT[id]||c.sort||{};SORT[id]={k,d:cur.k===k?-cur.d:(k==='name'||k==='client'?1:-1)};refreshTable(id)},
+  toggle:el=>{const id=el.dataset.t,k=el.dataset.key;OPEN[id]=OPEN[id]||{};OPEN[id][k]=!OPEN[id][k];refreshTable(id)},
+  cash:el=>{S.cash[el.dataset.key]=+el.value;const o=document.getElementById('o-'+el.dataset.key);if(o)o.textContent=el.dataset.key==='extra'?'€'+el.value+'k':el.value+'%';document.getElementById('oct-out').innerHTML=octOut()},
+  cashsw:el=>{S.cash[el.dataset.key]=el.checked;document.getElementById('oct-out').innerHTML=octOut()},
+  lever:el=>{el.checked?S.bridge.levers.add(el.dataset.key):S.bridge.levers.delete(el.dataset.key);redrawBridge()},
+  pensionsw:el=>{S.bridge.pension=el.checked;redrawBridge()},
+  bscen:el=>{S.bridge.scen=el.value;redrawBridge()},
+  sctab:el=>{S.sc.active=el.dataset.id;scRefresh(['tabs','picker','out'])},
+  scname:el=>{scActive().name=el.value;scTabsLight();scRefresh(['cmp'])},
+  sccopy:el=>{const f=scById(el.dataset.from),a=scActive();a.ids=new Set(f.ids);a.notice=f.notice;a.over={...f.over};scRefresh(['tabs','picker','out','cmp'])},
+  scclear:el=>{const a=scActive();a.ids=new Set();a.over={};scRefresh(['tabs','list','out','cmp'])},
+  scpick:el=>{const a=scActive(),id=+el.dataset.id;el.checked?a.ids.add(id):a.ids.delete(id);el.closest('li').classList.toggle('on',el.checked);scTabsLight();scRefresh(['out','cmp'])},
+  scnotice:el=>{scActive().notice=el.value;scTabsLight();scRefresh(['out','cmp'])},
+  scover:el=>{const a=scActive();if(el.value==='')delete a.over[el.dataset.id];else a.over[el.dataset.id]=+el.value;scTabsLight();scRefresh(['out','cmp'])},
+  scq:el=>{S.sc.q=el.value;scRefresh(['list'])},
+  scteam:el=>{S.sc.team=el.value;scRefresh(['list'])},
+  sclost:el=>{S.sc.lost=+el.value;document.getElementById('o-sclost').textContent=el.value+'%';scTabsLight();scRefresh(['out','cmp'])},
+  sclag:el=>{S.sc.lag=+el.value;scTabsLight();scRefresh(['out','cmp'])},
+  scsev:el=>{S.sc.sev=+el.value;scTabsLight();scRefresh(['out','cmp'])},
+  schol:el=>{S.sc.holidayTaken=el.checked;scTabsLight();scRefresh(['out','cmp'])},
+  explain:el=>{document.body.classList.toggle('noexp');el.textContent=document.body.classList.contains('noexp')?'Explanations: off':'Explanations: on'},
+  gap:el=>{el.checked?S.gapSel.add(el.dataset.key):S.gapSel.delete(el.dataset.key);document.getElementById('gap-out').innerHTML=gapOut()},
+  action:el=>{el.checked?S.actionDone.add(el.dataset.key):S.actionDone.delete(el.dataset.key);const keep=scrollY;route();scrollTo(0,keep)},
+};
+function route2(){const y=scrollY;route();scrollTo(0,y)}
+function redrawBridge(){const e=document.getElementById('bridge-out');if(e)e.innerHTML=bridgeOut()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const t=el.dataset.act;if(['sort','toggle','go','scroll','sctab','sccopy','scclear','explain'].includes(t)){if(el.tagName==='A')e.preventDefault();ACT[t](el)}});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&['cash','scname','scq','sclost'].includes(el.dataset.act))ACT[el.dataset.act](el)});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.act)return;const t=el.dataset.act;if(['cashsw','lever','pensionsw','bscen','scpick','scnotice','scover','scteam','sclag','scsev','schol','gap','action'].includes(t))ACT[t](el)});
+route();
+</script>
+</body>
+</html>

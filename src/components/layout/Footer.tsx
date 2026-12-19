@@ -9,6 +9,7 @@ const sitemap = [
   ["the problem", "/#problem"],
   ["the whole system", "/#system"],
   ["what we fix", "/#fixes"],
+  ["work", "/work"],
   ["where to start", "/#solutions"],
   ["about AI", "/#ai"],
   ["process", "/#process"],
@@ -23,6 +24,9 @@ export default function Footer() {
           <FooterLogo />
           <p className="mt-4 max-w-sm text-[#ece8df]/60">
             Independent systems &amp; software studio · Switzerland
+          </p>
+          <p className="mt-3">
+            <a className="text-[#ece8df] underline decoration-accent underline-offset-4 hover:text-accent" href="mailto:info@m003studio.com">info@m003studio.com</a>
           </p>
         </div>
         <div>
@@ -60,7 +64,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 px-5 py-4 text-center font-mono text-xs text-[#ece8df]/40">
-        © 2026 m_003 studio — 13 years of software, pointed at your business
+        © 2026 Mariia Yemko Miavka · CHE-364.152.973 · m_003 studio — 13 years of software, pointed at your business
       </div>
     </footer>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "@/lib/hooks";
+import { useHomeClick } from "@/lib/home-link";
 
 const WORD = "studio";
 
@@ -11,6 +12,7 @@ const WORD = "studio";
 export default function FooterLogo() {
   const [n, setN] = useState(0);
   const reduced = useReducedMotion();
+  const onClick = useHomeClick();
 
   useEffect(() => {
     if (reduced) return;
@@ -27,7 +29,7 @@ export default function FooterLogo() {
   }, [reduced]);
 
   return (
-    <Link href="/" aria-label="m_003 studio home" className="inline-block whitespace-nowrap font-mono text-5xl font-extrabold tracking-tighter sm:text-6xl">
+    <Link href="/" onClick={onClick} aria-label="m_003 studio home" className="inline-block whitespace-nowrap font-mono text-5xl font-extrabold tracking-tighter sm:text-6xl">
       m<span className="text-accent">_</span>003
       <span className="ml-[0.35em] inline-block text-[#ece8df]/55" aria-hidden>{reduced ? WORD : WORD.slice(0, n)}</span>
       <span className="caret ml-1 inline-block h-[0.8em] w-[0.5em] translate-y-[0.08em] bg-accent" />
