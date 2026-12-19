@@ -1,0 +1,11 @@
+export { default as Hero } from "./Hero";
+export { default as Problem } from "./Problem";
+export { default as System } from "./System";
+export { default as Industries } from "./Industries";
+export { default as Cost } from "./Cost";
+export { default as Levels } from "./Levels";
+export { default as AboutAi } from "./AboutAi";
+export { default as Process } from "./Process";
+export { default as Partner } from "./Partner";
+export { default as Faq } from "./Faq";
+export { default as Contact } from "./Contact";

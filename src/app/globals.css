@@ -1,26 +1,341 @@
 @import "tailwindcss";
 
+/* ───────── theme: ONE accent drives everything ─────────
+   default palette from the Hiro reference: warm grey paper, near-black ink, orange */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --accent: #ff4a00;
+  --on-accent: #fffaf5;
+  --bg: #f1efea; /* warm paper */
+  --bg-2: #e7e4dd;
+  --btn: #d3cbc2; /* beige button */
+  --ink: #111111;
+  --dark: #141414; /* "not 100% black" sections */
+  --line-dark: color-mix(in oklab, var(--accent) 3%, transparent);
+  --line-dark-major: color-mix(in oklab, var(--accent) 6%, transparent);
+
+  /* retro noisy gradient: pure accent bottom-left → darker top-right */
+  --grad:
+    radial-gradient(70% 90% at 0% 100%, color-mix(in oklab, var(--accent) 78%, #fff) 0%, transparent 60%),
+    linear-gradient(to top right, var(--accent) 0%, color-mix(in oklab, var(--accent) 82%, #000) 45%, color-mix(in oklab, var(--accent) 52%, #000) 100%);
+  /* softer dark end for text, so it stays readable on dark sections */
+  --grad-text:
+    radial-gradient(70% 90% at 0% 100%, color-mix(in oklab, var(--accent) 78%, #fff) 0%, transparent 60%),
+    linear-gradient(to top right, var(--accent) 0%, color-mix(in oklab, var(--accent) 88%, #000) 50%, color-mix(in oklab, var(--accent) 66%, #000) 100%);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg-2);
+  --color-btn: var(--btn);
+  --color-ink: var(--ink);
+  --color-dark: var(--dark);
+  --font-head: var(--f-head);
+  --font-mono: var(--f-mono);
+  --font-sans: var(--f-head);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+  background: var(--bg);
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-head), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ───────── type ───────── */
+.h-display {
+  font-family: var(--f-head);
+  font-weight: 800;
+  font-variation-settings: "wdth" 72;
+  text-transform: uppercase;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+}
+.h2 {
+  font-family: var(--f-head);
+  font-weight: 800;
+  font-variation-settings: "wdth" 82;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+.h3 {
+  font-family: var(--f-head);
+  font-weight: 700;
+  font-variation-settings: "wdth" 90;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ───────── section surfaces ───────── */
+/* dark + cutting mat. minor 24px / major 120px, intentionally very faint */
+.mat {
+  position: relative;
+  color: #ece8df;
+  background-color: var(--dark);
+  background-image:
+    linear-gradient(var(--line-dark-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-dark-major) 1px, transparent 1px),
+    linear-gradient(var(--line-dark) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-dark) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+/* dark + dots (no grid lines, so text and dividers stay clean) */
+.dots-dark {
+  position: relative;
+  color: #ece8df;
+  background-color: var(--dark);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--accent) 18%, transparent) 1px,
+    transparent 1.3px
+  );
+  background-size: 18px 18px;
+}
+/* light + dots */
+.dots {
+  position: relative;
+  background-color: var(--bg);
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--accent) 34%, transparent) 1px,
+    transparent 1.3px
+  );
+  background-size: 18px 18px;
+}
+
+/* ───────── retro noisy gradient ───────── */
+/* full-bleed section */
+.grad-retro {
+  position: relative;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  background-image: var(--grad);
+}
+/* about-AI section: dark on the left (where the white text sits) → lighter on the right */
+.grad-ai {
+  position: relative;
+  color: #fff8f0;
+  background-color: var(--accent);
+  background-image:
+    radial-gradient(60% 110% at 100% 40%, color-mix(in oklab, var(--accent) 70%, #fff) 0%, transparent 65%),
+    linear-gradient(to right, color-mix(in oklab, var(--accent) 42%, #000) 0%, color-mix(in oklab, var(--accent) 72%, #000) 40%, var(--accent) 100%);
+}
+/* "AI" in the about-AI title: extra wide + fat, with a moving unicorn gradient inside the letters */
+@keyframes ai-shimmer { from { background-position: 0 0; } to { background-position: 2.6em 0; } }
+.ai-magic {
+  font-weight: 900;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.01em;
+  color: transparent;
+  background-image: linear-gradient(90deg, #ff7ad9, #c084fc, #60a5fa, #5eead4, #fde68a, #ff9ecf, #ff7ad9);
+  background-size: 2.6em 100%;
+  background-repeat: repeat-x;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: ai-shimmer 4s linear infinite;
+}
+/* fill for big title words */
+.text-grad {
+  color: transparent;
+  background-color: var(--accent);
+  background-image: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* blocks fade into the gradient on hover (smooth overlay, no grain) */
+.hover-grad { position: relative; isolation: isolate; }
+.hover-grad::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--grad);
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(0.45, 0, 0.25, 1);
+  pointer-events: none;
+}
+.hover-grad:hover::before { opacity: 1; }
+.hover-grad:hover { color: var(--on-accent); }
+/* gradient title words inside a hovered block turn plain so they stay readable */
+.group:hover .text-grad {
+  background-image: none;
+  color: var(--on-accent);
+}
+
+/* ruler ticks on mat edges */
+.ruler-x {
+  height: 10px;
+  background-image:
+    repeating-linear-gradient(90deg, var(--line-dark-major) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--accent) 40%, transparent) 0 1px, transparent 1px 120px);
+  background-size: 100% 5px, 100% 10px;
+  background-repeat: no-repeat;
+}
+
+/* ───────── buttons ───────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.2rem;
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  border-radius: 4px;
+  background: var(--btn);
+  color: var(--ink);
+  border: 1px solid transparent;
+  transition: background-color 0.55s cubic-bezier(0.45, 0, 0.25, 1), color 0.55s cubic-bezier(0.45, 0, 0.25, 1), border-color 0.55s cubic-bezier(0.45, 0, 0.25, 1), transform 0.3s ease;
+  cursor: pointer;
+}
+.btn .arr { transition: transform 0.55s cubic-bezier(0.45, 0, 0.25, 1); }
+.btn:hover .arr { transform: translateX(4px); }
+.btn:active { transform: translateY(1px); }
+.btn-accent { color: var(--on-accent); background: var(--accent); }
+.btn-accent:hover { background: color-mix(in oklab, var(--accent) 86%, #000); }
+.btn-white { background: #fff; color: var(--ink); }
+.btn-white:hover { background: var(--ink); color: #fff; }
+.btn-ghost { background: transparent; border-color: color-mix(in oklab, currentColor 30%, transparent); }
+.btn-ghost:hover { border-color: currentColor; }
+.btn-dark { background: var(--ink); color: var(--bg); }
+.btn-dark:hover { background: #000; }
+
+/* ───────── scroll reveal ───────── */
+.js .rv {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js .rv.in { opacity: 1; transform: none; }
+
+/* ───────── motion bits ───────── */
+@keyframes stepin { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes floaty {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(var(--fx, 6px), var(--fy, -6px)); }
+}
+.caret { animation: blink 1s steps(1) infinite; }
+.float-a { animation: floaty 7s ease-in-out infinite; --fx: 8px; --fy: -6px; transform-box: fill-box; }
+.float-b { animation: floaty 8s ease-in-out infinite reverse; --fx: -8px; --fy: -4px; transform-box: fill-box; }
+.float-c { animation: floaty 9s ease-in-out infinite; --fx: 0px; --fy: 9px; transform-box: fill-box; }
+
+/* pixel walker on the booking form (position + leg frames driven by PixelWalker.tsx) */
+@keyframes walk-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-26px); } }
+@keyframes walk-jump { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-18px); } }
+@keyframes walk-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes antenna-l { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(8deg); } }
+@keyframes antenna-r { 0%, 100% { transform: rotate(9deg); } 50% { transform: rotate(-11deg); } }
+@keyframes confetti-fall { from { transform: translateY(-10px) rotate(0); opacity: 1; } to { transform: translateY(110px) rotate(260deg); opacity: 0; } }
+.walker { position: absolute; bottom: 0; left: 0; width: 48px; will-change: transform; }
+.walker-face { transition: transform .18s steps(2); transform-origin: 50% 50%; }
+.walker[data-dir="-1"] .walker-face { transform: scaleX(-1); }
+.walker .legs { display: none; }
+.walker[data-f="s"] .legs-s, .walker[data-f="a"] .legs-a, .walker[data-f="b"] .legs-b { display: inline; }
+.walker[data-f="a"] .walker-top { transform: translateY(-1px); }
+.walker-hop { animation: walk-hop .6s cubic-bezier(.3,.7,.4,1); }
+.walker-jump { animation: walk-jump .5s cubic-bezier(.3,.7,.4,1) infinite; }
+.walker-eyes { animation: walk-blink 3.6s infinite; transform-box: fill-box; transform-origin: center; }
+.antenna-l, .antenna-r { transform-box: fill-box; transform-origin: 50% 100%; }
+.antenna-l { animation: antenna-l 1.4s ease-in-out infinite; }
+.antenna-r { animation: antenna-r 1.7s ease-in-out infinite; }
+.confetti { position: absolute; top: 0; width: 6px; height: 6px; animation: confetti-fall 1.6s ease-in infinite; }
+/* pixel bullets in the about-AI box */
+@keyframes px-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.px-pulse rect:nth-child(odd) { animation: px-pulse 1.2s steps(2) infinite; }
+
+/* systems map node hover */
+.node rect { transition: stroke 0.2s, fill 0.2s; }
+.node:hover rect { stroke: var(--accent); fill: color-mix(in oklab, var(--accent) 14%, #191b1b); }
+
+/* faq */
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .plus { transform: rotate(45deg); }
+.plus { transition: transform 0.25s; }
+
+/* inputs */
+.field {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid color-mix(in oklab, var(--ink) 25%, transparent);
+  padding: 0.7rem 0.8rem;
+  font: 1.1rem var(--f-mono);
+  border-radius: 4px;
+  color: var(--ink);
+}
+.field:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ───────── headline mask reveal (see ui/SplitText) ───────── */
+.split .sw {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.1em 0.05em 0.16em;
+  margin: -0.1em -0.05em -0.16em;
+}
+.split .sw > span { display: inline-block; }
+.js .split .sw > span {
+  transform: translateY(118%);
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.js .split.in .sw > span { transform: none; }
+
+/* ───────── keep the characters off the text ───────── */
+.fade-hero {
+  -webkit-mask-image: radial-gradient(ellipse 36% 44% at 50% 47%, transparent 60%, #000 100%);
+  mask-image: radial-gradient(ellipse 36% 44% at 50% 47%, transparent 60%, #000 100%);
+}
+.fade-contact {
+  -webkit-mask-image: radial-gradient(ellipse 38% 64% at 24% 42%, transparent 64%, #000 100%);
+  mask-image: radial-gradient(ellipse 38% 64% at 24% 42%, transparent 64%, #000 100%);
+}
+@media (max-width: 760px) {
+  .fade-hero {
+    -webkit-mask-image: radial-gradient(ellipse 80% 40% at 50% 46%, transparent 60%, #000 100%);
+    mask-image: radial-gradient(ellipse 80% 40% at 50% 46%, transparent 60%, #000 100%);
+  }
+  .fade-contact {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 45%, #000 80%);
+    mask-image: linear-gradient(to bottom, transparent 45%, #000 80%);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ───────── every hover: slow, easy in and out ───────── */
+a, button, summary,
+[class*="hover:"], [class*="group-hover:"],
+.hover-grad, .hover-grad * {
+  transition-property: color, background-color, border-color, opacity, transform, translate, scale, rotate, box-shadow, filter, visibility;
+  transition-duration: 0.55s;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .caret, [data-marquee], .float-a, .float-b, .float-c, .ai-magic, .walker-jump, .walker-hop, .walker-eyes, .antenna-l, .antenna-r, .px-pulse rect, .confetti { animation: none !important; }
+  .js .rv { opacity: 1; transform: none; transition: none; }
+  .js .split .sw > span { transform: none; transition: none; }
 }
