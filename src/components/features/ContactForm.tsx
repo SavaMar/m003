@@ -1,16 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import PixelWalker from "@/components/visuals/PixelWalker";
-import { useHydrated } from "@/lib/hooks";
-import { AT_COMPANY, EXAMPLES, INTENTS, isEmail, isPhone, LOCATIONS, MAX_MESSAGE, MIN_MESSAGE, OTHER_LOCATION, SOURCES, TEAM_SIZES, TIMES } from "@/lib/contact";
-import { nextBookableDays } from "@/lib/schedule";
+import { AT_COMPANY, EXAMPLES, INTENTS, isEmail, isPhone, LOCATIONS, MAX_MESSAGE, MIN_MESSAGE, OTHER_LOCATION, SOURCES, TEAM_SIZES } from "@/lib/contact";
 
 const STEPS = ["what you need", "tell us more", "how we meet", "about you", "last question"];
 
 const empty = {
   intent: "", message: "", meeting: "" as "" | "online" | "offline",
-  date: "", time: "", location: "", train: "" as "" | "yes" | "no", place: "",
+  location: "", train: "" as "" | "yes" | "no", place: "",
   isCompany: true, company: "", team: "", name: "", email: "", phone: "", source: "", website: "",
 };
 
@@ -24,8 +22,6 @@ const big = (on: boolean) =>
   }`;
 
 export default function ContactForm() {
-  const hydrated = useHydrated();
-  const days = useMemo(() => (hydrated ? nextBookableDays(10) : []), [hydrated]); // client-only dates
   const [step, setStep] = useState(0);
   const [f, setF] = useState(empty);
   const [err, setErr] = useState("");
@@ -39,7 +35,6 @@ export default function ContactForm() {
     if (s === 1 && f.message.trim().length < MIN_MESSAGE) return `Please write a little more (at least ${MIN_MESSAGE} characters).`;
     if (s === 2) {
       if (!f.meeting) return "Choose online or in person.";
-      if (f.meeting === "online" && (!f.date || !f.time)) return "Pick a day and a time.";
       if (f.meeting === "offline") {
         if (!f.location) return "Choose where we should meet.";
         if (f.location === OTHER_LOCATION) return "We can't come that far. An online call works just as well.";
@@ -89,7 +84,7 @@ export default function ContactForm() {
           <h3 className="h2 mt-3 text-4xl md:text-5xl">Yes! Thank you.</h3>
           <p className="mt-4 text-lg">It&apos;s with our team now. We&apos;ll answer as soon as we can, so keep an eye on your inbox at <strong>{f.email}</strong>. We&apos;re quick.</p>
           {f.meeting === "online" && (
-            <p className="mt-3 font-mono text-xs text-ink/60">You proposed {f.date}, {f.time} (Zurich time). We&apos;ll confirm it by email.</p>
+            <p className="mt-3 font-mono text-xs text-ink/60">Online call: you will get an email with a link to pick a time (Zurich time). Check your spam folder if it does not arrive.</p>
           )}
           {f.meeting === "offline" && (
             <p className="mt-3 font-mono text-xs text-ink/60">Meeting: {f.location === AT_COMPANY ? `at your company, ${f.place}` : `in ${f.location}`}. We&apos;ll suggest a day by email.</p>
@@ -159,7 +154,7 @@ export default function ContactForm() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2" role="group">
                 <button type="button" aria-pressed={f.meeting === "online"} onClick={() => set("meeting", "online")} className={big(f.meeting === "online")}>
                   <span className="block text-lg font-bold tracking-tight">Online call</span>
-                  <span className="mt-1 block font-mono text-[11px] text-ink/60">Quickest. Pick a time that suits you.</span>
+                  <span className="mt-1 block font-mono text-[11px] text-ink/60">Quickest. We email you a link to pick a time.</span>
                 </button>
                 <button type="button" aria-pressed={f.meeting === "offline"} onClick={() => set("meeting", "offline")} className={big(f.meeting === "offline")}>
                   <span className="block text-lg font-bold tracking-tight">In person</span>
@@ -168,23 +163,7 @@ export default function ContactForm() {
               </div>
 
               {f.meeting === "online" && (
-                <div className="mt-5">
-                  <div className="grid grid-cols-5 gap-2" role="group" aria-label="Day">
-                    {days.map((d) => (
-                      <button type="button" key={d.iso} aria-pressed={f.date === d.iso} onClick={() => set("date", d.iso)} className={`${chip(f.date === d.iso)} flex flex-col items-center leading-tight`}>
-                        <span className="opacity-70">{d.wd}</span>
-                        <span className="text-base font-bold">{d.d}</span>
-                        <span className="opacity-70">{d.m}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Time">
-                    {TIMES.map((t) => (
-                      <button type="button" key={t} aria-pressed={f.time === t} onClick={() => set("time", t)} className={chip(f.time === t)}>{t}</button>
-                    ))}
-                  </div>
-                  <p className="mt-2 font-mono text-[11px] text-ink/55">Zurich time. Weekdays only, no public holidays. We confirm by email.</p>
-                </div>
+                <p className="mt-5 text-sm text-ink/75">After you send this, we email you a link. You pick a time that suits you, and the booking confirms that it is really you.</p>
               )}
 
               {f.meeting === "offline" && (
